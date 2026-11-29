@@ -140,3 +140,23 @@
 2026-11-28 03:44:11 llama1_c7 random 9: start
 2026-11-28 04:00:11 llama1_c7 random 9: FAILED (2) RuntimeError: gradient non-finite or above 1000 5 times in a row
 2026-11-28 04:00:11 ALL_DONE (failures reported as results: 45 lines in logs/c7.fails)
+2026-11-28 15:50:14 c7.sh started (window: any, seeds: 0 1 2 3 4 5 6 7 8 9, threads: 4)
+2026-11-28 15:50:14 waiting (window: any, GPU free: no, disk: 12 GB)
+2026-11-29 06:49:14 c7.sh started (window: any, seeds: 0 1 2 3 4 5 6 7 8 9, threads: 4)
+2026-11-29 06:49:14 llama1_c7 true 4: start
+2026-11-29 08:13:18 llama1_c7 true 4: {"model": "llama1_c7", "task": "mul2", "reward": "true", "seed": 4, "done": true, "retries": {"generate": 0, "update": 1}, "wall": 4110.9}
+2026-11-29 08:13:18 llama1_c7 random 4: start
+2026-11-29 09:47:26 llama1_c7 random 4: {"model": "llama1_c7", "task": "mul2", "reward": "random", "seed": 4, "done": true, "retries": {"generate": 0, "update": 6}, "wall": 4687.8}
+2026-11-29 09:47:26 qwen05_c7 true 5: start
+2026-11-29 10:33:28 qwen05_c7 true 5: {"model": "qwen05_c7", "task": "mul2", "reward": "true", "seed": 5, "done": true, "retries": {"generate": 0, "update": 5}, "wall": 2035.0}
+2026-11-29 10:33:28 qwen05_c7 random 5: start
+2026-11-29 12:06:31 qwen05_c7 random 5: {"model": "qwen05_c7", "task": "mul2", "reward": "random", "seed": 5, "done": true, "retries": {"generate": 0, "update": 10}, "wall": 4703.6}
+2026-11-29 12:06:31 llama1_c7 true 5: start
+2026-11-29 13:40:40 llama1_c7 true 5: {"model": "llama1_c7", "task": "mul2", "reward": "true", "seed": 5, "done": true, "retries": {"generate": 0, "update": 0}, "wall": 4663.6}
+2026-11-29 13:40:40 llama1_c7 random 5: start
+2026-11-29 16:26:58 llama1_c7 random 5: {"model": "llama1_c7", "task": "mul2", "reward": "random", "seed": 5, "done": true, "retries": {"generate": 0, "update": 10}, "wall": 8981.7}
+2026-11-29 16:26:58 qwen05_c7 true 6: start
+2026-11-29 17:09:00 qwen05_c7 true 6: {"model": "qwen05_c7", "task": "mul2", "reward": "true", "seed": 6, "done": true, "retries": {"generate": 0, "update": 1}, "wall": 1846.0}
+2026-11-29 17:09:00 qwen05_c7 random 6: start
+2026-11-29 18:03:02 qwen05_c7 random 6: FAILED (1) RuntimeError: gradient non-finite or above 1000 5 times in a row (norms seen: [1050.36865234375, 7118935040.0, 2056915.375, 1114.0936279296875, 1045.4937744140625])
+2026-11-29 18:03:02 STOP: first failure (deviation 23 (c)); GPU use 93 %; nothing else is started

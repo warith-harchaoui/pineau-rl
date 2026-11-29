@@ -64,8 +64,10 @@ one() {  # one <model id> <tag> <reward> <seed> <micro>: 0 finished or given up,
   resume_main
   if done_run "$2" "$3" "$4"; then log "$2 $3 $4: $(tail -1 "logs/$2-$3-$4.log" | cut -c1-200)"
   else echo "FAIL $2 $3 $4" >> logs/c7.fails; log "$2 $3 $4: FAILED ($(fails "$2" "$3" "$4")) $(tail -1 "logs/$2-$3-$4.log" | cut -c1-300)"
-    # deviation 23 (c): stop at the first failure, so the machine is examined while it still produces the NaN
-    log "STOP: first failure (deviation 23 (c)); GPU use $(gpu_util) %; nothing else is started"; exit 3; fi
+    # deviation 24 (b): stop only if a refused norm is non-finite (the NaN of deviations 22 and 23), so the machine is
+    # examined while it still produces it; a failure with finite norms follows deviation 20 (relaunched once)
+    if tail -1 "logs/$2-$3-$4.log" | grep -qi 'nan\|inf'; then
+      log "STOP: non-finite norm (deviation 24 (b)); GPU use $(gpu_util) %; nothing else is started"; exit 3; fi; fi
   return 0
 }
 QWEN="Qwen/Qwen2.5-0.5B-Instruct qwen05_c7 8"; LLAMA="unsloth/Llama-3.2-1B-Instruct llama1_c7 2"  # MICRO as before
