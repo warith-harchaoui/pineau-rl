@@ -75,8 +75,20 @@ print(json.dumps(dict(model=MODEL, seed=SEED, device=device, plen=plen, seqlen=s
                       prompt_left_pads=[int((r[:plen] == tok.pad_token_id).sum()) for r in seqs[::G]])))
 
 
+def trace_backward(m):
+    """TRACE=1: for every module, in the order the backward pass reaches it, whether the gradient it receives and the
+    one it passes on are finite; the first module that receives finite and passes on non-finite holds the faulty op."""
+    order = []
+    fin = lambda ts: all(torch.isfinite(t).all().item() for t in ts if t is not None)
+    for name, mod in m.named_modules():
+        if name:
+            mod.register_full_backward_hook(lambda mod, gi, go, name=name: order.append((name, fin(go), fin(gi))))
+    return order
+
+
 def one_update(m, dev, label):
     torch.autograd.set_detect_anomaly(bool(os.environ.get("ANOMALY")))
+    order = trace_backward(m) if os.environ.get("TRACE") else None
     m.train(); m.zero_grad()
     S, A = seqs.to(dev), adv.to(dev)
     chunks = [slice(i, i + MICRO) for i in range(0, len(S), MICRO)]
@@ -86,18 +98,24 @@ def one_update(m, dev, label):
     parts = []
     for c, olp in zip(chunks, old):
         lp, mask, attn, logits = token_logps(m, S[c], plen)
+        logits.retain_grad()
         ratio = torch.exp(lp - olp)
         a = A[c].unsqueeze(1)
         surr = torch.min(ratio * a, torch.clamp(ratio, 1 - CLIP, 1 + CLIP) * a)
         part = -((surr * mask).sum(1) / mask.sum(1).clamp(min=1)).sum() / len(S)
         part.backward()
-        parts.append(dict(lp_finite=bool(torch.isfinite(lp).all()), logits_finite=bool(torch.isfinite(logits).all()),
+        parts.append(dict(logits_grad_finite=bool(torch.isfinite(logits.grad).all()),
+                          logits_grad_absmax=float(logits.grad.abs().max()),lp_finite=bool(torch.isfinite(lp).all()), logits_finite=bool(torch.isfinite(logits).all()),
                           logits_absmax=float(logits.detach().abs().max()), ratio_max=float(ratio.detach().max()),
                           ratio_min=float(ratio.detach().min()), part=float(part.detach())))
     grads = [(n, p.grad) for n, p in m.named_parameters() if p.grad is not None]
     bad = [n for n, g in grads if not torch.isfinite(g).all()]
-    norm = math.sqrt(sum(float(g.double().pow(2).sum()) for _, g in grads if torch.isfinite(g).all()))
+    norm = math.sqrt(sum(float(g.detach().cpu().double().pow(2).sum()) for _, g in grads if torch.isfinite(g).all()))
     info.update(chunks=parts, n_bad_grads=len(bad), first_bad=bad[:5], finite_part_norm=norm)
+    if order is not None:
+        info.update(first_break=next(((n, o, i) for n, o, i in order if o and not i), None),
+                    first_nonfinite_received=next(((n, o, i) for n, o, i in order if not o), None),
+                    modules_traced=len(order))
     print(json.dumps(info))
 
 

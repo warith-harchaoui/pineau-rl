@@ -27,7 +27,7 @@ can_start() {  # can_start <minutes needed>
 in_window() { [ "$WINDOW" = any ] && return 0; local m; m=$(mins); [ "$m" -ge 1380 ] || [ "$m" -lt 420 ]; }
 GPU_BUSY_PROGS="python gemma_reader.py|ollama runner|chatterbox|whisper|mlx_lm|mlx-|kokoro|openvoice"
 gpu_util() { ioreg -r -d 1 -c IOAccelerator 2>/dev/null | grep -o '"Device Utilization %"=[0-9]*' | head -1 | cut -d= -f2; }
-gpu_free() {  # deviation 22: no program known to use the GPU, nothing loaded in Ollama, and the GPU idle on three readings
+gpu_free() {  # deviation 22, withdrawn by deviation 23 (kept for the record, no longer called): no program known to use the GPU, nothing loaded in Ollama, and the GPU idle on three readings
   pgrep -if "$GPU_BUSY_PROGS" > /dev/null && return 1
   [ "$(ollama ps 2>/dev/null | tail -n +2 | grep -c .)" -eq 0 ] || return 1
   local i u
@@ -41,8 +41,8 @@ resume_main() { for p in $(main_pids); do kill -CONT "$p"; done; }
 trap resume_main EXIT
 wait_turn() {  # wait_turn <minutes needed>: until the window, the GPU and the disk allow a start
   local said=""
-  until can_start "$1" && gpu_free && disk_ok; do
-    [ -z "$said" ] && { log "waiting (window: $WINDOW, GPU free: $(gpu_free && echo yes || echo no), disk: $(df -g . | awk 'NR==2 {print $4}') GB)"; said=1; }
+  until can_start "$1" && disk_ok; do  # deviation 23: no more waiting for a free GPU
+    [ -z "$said" ] && { log "waiting (window: $WINDOW, disk: $(df -g . | awk 'NR==2 {print $4}') GB)"; said=1; }
     sleep 300
   done
 }
@@ -64,8 +64,8 @@ one() {  # one <model id> <tag> <reward> <seed> <micro>: 0 finished or given up,
   resume_main
   if done_run "$2" "$3" "$4"; then log "$2 $3 $4: $(tail -1 "logs/$2-$3-$4.log" | cut -c1-200)"
   else echo "FAIL $2 $3 $4" >> logs/c7.fails; log "$2 $3 $4: FAILED ($(fails "$2" "$3" "$4")) $(tail -1 "logs/$2-$3-$4.log" | cut -c1-300)"
-    # deviation 22 (d): a failure on a GPU that was free means the diagnosis of deviation 22 is wrong: stop everything
-    log "STOP: a run failed although the GPU was free (deviation 22 (d)); nothing else is started"; exit 3; fi
+    # deviation 23 (c): stop at the first failure, so the machine is examined while it still produces the NaN
+    log "STOP: first failure (deviation 23 (c)); GPU use $(gpu_util) %; nothing else is started"; exit 3; fi
   return 0
 }
 QWEN="Qwen/Qwen2.5-0.5B-Instruct qwen05_c7 8"; LLAMA="unsloth/Llama-3.2-1B-Instruct llama1_c7 2"  # MICRO as before
