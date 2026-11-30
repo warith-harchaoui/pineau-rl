@@ -63,7 +63,7 @@ recomputed from the committed results, and every survey decision against the quo
   Qwen's mean gain with the true reward contains zero (+14 points, from −3 to +34). A rerun with ten
   random seeds, analysed under a plan fixed in advance, establishes that the true reward beats the coin
   flip for both models (+11 and +24 points of pass@1), but only because the coin flip destroys the
-  model: under the true reward, pass@1 does not rise and greedy accuracy falls.
+  model: under the true reward, pass@1 does not rise and greedy accuracy at 512 tokens falls.
 
 The full argument is the technical report above. The short version is the blog post,
 [deraison.ai/en/blog/listen-to-joelle-pineau](https://deraison.ai/en/blog/listen-to-joelle-pineau). A synthesis with every source:

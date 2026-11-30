@@ -68,7 +68,7 @@ commités, et chaque décision du sondage, face à la citation et à la page sur
   (+14 points, de −3 à +34). Une relance à dix graines aléatoires, analysée selon un plan fixé
   d'avance, établit que la vraie récompense bat pile ou face pour les deux modèles (+11 et +24 points
   de pass@1), mais seulement parce que pile ou face détruit le modèle : sous la vraie récompense, le
-  pass@1 ne monte pas et la justesse gloutonne baisse.
+  pass@1 ne monte pas et la justesse gloutonne à 512 jetons baisse.
 
 L'argument complet est le rapport technique ci-dessus. La version courte est le billet de blog,
 [deraison.ai/blog/ecouter-joelle-pineau](https://deraison.ai/blog/ecouter-joelle-pineau). Une synthèse avec chaque source :

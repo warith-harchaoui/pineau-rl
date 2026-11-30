@@ -1,15 +1,15 @@
 \chapter{Language models: the true reward beats chance without learning to multiply}\chaptermark{The language-model strand}
 \label{chap:07-modeles-de-langue}
 
-On our two small language models, GRPO does not teach them to multiply any better. A first series with five
-random seeds concluded nothing: Qwen's apparent gain came from shorter answers. A rerun with ten random seeds,
-cleared of those flaws and analysed under a plan written in advance, establishes for both model families that
-the true reward does better than a coin-flip reward. That advantage comes from the fall under the coin flip,
-which destroys the starting skill. Under the true reward, no accuracy measure goes up, and greedy accuracy
-goes down. The previous chapters deal with programs that learn to act in a simulated world. This smaller
-strand turns to the generative AI models that write text: the vocabulary we use, the algorithm as we wrote
-it, the first series and its results, the measurement trap it exposed, then the rerun. The full protocol is
-in \file{sim/llm/LLM\_PROTOCOL.md}.
+GRPO does not teach our two small language models to multiply any better. A first series with five random
+seeds concluded nothing: the apparent gain of Qwen, the smaller of the two, came from shorter answers. A rerun
+with ten random seeds, with a corrected protocol and analysed under a plan written in advance, establishes for
+both model families that the true reward does better than a coin-flip reward. That advantage comes from the
+fall under the coin flip, which destroys the starting skill. Under the true reward, no accuracy measure goes up
+and greedy accuracy at 512 tokens goes down. The previous chapters follow programs that learn to act in a simulated world.
+This smaller strand studies the generative AI models that write text: the vocabulary we use, the algorithm as
+we wrote it, the first series and its results, the measurement trap it exposed, then the rerun. The full
+protocol is in \file{sim/llm/LLM\_PROTOCOL.md}.
 
 \section{Vocabulary}
 \label{sec:llm-vocabulaire}
@@ -462,8 +462,8 @@ the complete answers. Without these three numbers, the reader does not know what
 
 The first series could not conclude. With five random seeds, the exact sign test never goes below 0.0625.
 Qwen ran with a repetition penalty. The pilot had read the test set, the device changed with the random
-seed, and the log kept no verdict per problem. We therefore reran the whole experiment, with a plan written
-before any run of the rerun. The twenty runs of the first series stay published on their own and enter no
+seed and the log kept no verdict per problem. We therefore reran the whole experiment, with a plan written
+before the first run. The twenty runs of the first series stay published on their own and enter no
 computation of the rerun.
 
 \subsection{What changes and what stays}
@@ -476,7 +476,7 @@ The two models and their revisions, the \file{mul2} task, 4 problems and 8 answe
   \item The repetition penalty is 1.0 for both models: Qwen's answers now follow the policy whose
     probabilities training computes.
   \item The test set has 300 problems. A pilot set of 150 problems, separate from test and training, serves
-    the pilot only; training draws from the remaining 7,294 problems.
+    the pilot only. Training draws from the remaining 7,294 problems.
   \item Evaluation takes place at steps 0 and 100, on the 300 test problems: one greedy answer at 160
     tokens, one greedy answer at 512 tokens, which the length limit barely touches, and 8 sampled answers at
     160 tokens per problem. It draws from its own random stream, so the two runs of a random seed evaluate
@@ -486,11 +486,11 @@ The two models and their revisions, the \file{mul2} task, 4 problems and 8 answe
   \item The gradient mask keeps the first stop token, and every stop token of the model counts as the end
     of an answer.
   \item Every run is on the GPU, one at a time, with the simulations suspended during each run
-    (\file{c7.sh}). A run that fails is relaunched once; a second failure counts as a result, never
+    (\file{c7.sh}). A run that fails is relaunched once. A second failure counts as a result and is never
     replaced by a CPU run.
 \end{itemize}
 Ten random seeds (0 to 9) for each model and each reward give 40 runs. The pilot, without training, ran
-once per model on the pilot set. It decided nothing: it describes the starting point. Qwen gets 6\% greedy
+once per model on the pilot set. It set nothing: it describes the starting point. Qwen gets 6\% greedy
 accuracy at 160 tokens and 34\% at 512 tokens, 16\% pass@1 and 66\% cut-off answers. Llama gets 66\% greedy
 accuracy at both lengths, 24\% pass@1 and 1\% cut-off answers.
 
@@ -499,18 +499,18 @@ The main contrast is the difference of mean pass@1 gains between the true reward
 per model, with its Welch interval and an exact permutation test over the 184,756 splits of the twenty gains
 between the two rewards, Holm-corrected over the two models. The same contrast in greedy accuracy at 512
 tokens and in pass@8 forms, with pass@1, six co-primary contrasts, corrected together. Within each
-configuration, the Student interval and the exact sign test over the 1,024 sign sets, Holm-corrected over
-the four configurations. An effect is established when its interval excludes zero and its corrected $p$ falls
-below 0.05. The plan also fixed the reading: if the main contrast is established for a model, the text says
-that the true reward beats chance for that model, and it says whether the true reward progresses or chance
-falls back; it says that GRPO improves arithmetic only if the greedy-accuracy gain at 512 tokens under the
-true reward is established (\file{sim/llm/c7\_stats.py}).
+configuration, the mean gain gets the Student interval and the exact sign test over the 1,024 sign sets,
+Holm-corrected over the four configurations. An effect is established when its interval excludes zero and its
+corrected $p$ falls below 0.05. The plan also fixed the reading: if the main contrast is established for a
+model, the text says that the true reward beats chance for that model, then whether the true reward progresses
+or chance falls back. It says that GRPO improves arithmetic only if the greedy-accuracy gain at 512 tokens
+under the true reward is established (\file{sim/llm/c7\_stats.py}).
 
 \paragraph{How it ran} All 40 runs finished. Six failed once, always on the same safeguard: five updates in a
 row refused, the gradient norm before clipping above 1,000. Relaunched once, as the plan provides, all six
 finished. No run failed twice. The step-0 evaluations of the two runs of a random seed are identical for all
 ten Qwen seeds and for eight Llama seeds out of ten: for Llama seeds 1 and 2, the GPU computation gave two
-different starting points from the same draws.
+different starting points from the same draws. This is the non-determinism of MPS computation already seen in the first series (\cref{sec:llm-materiel}); we did not look for its cause.
 
 \subsection{Results of the rerun}
 
@@ -522,8 +522,8 @@ beats the coin-flip reward by $+11$ points of pass@1 $[+2,\,+20]$ (exact permuta
 Llama's three co-primary contrasts are established. Qwen's go the same way, with intervals that exclude
 zero, but none passes the correction over six (Holm $p$ 0.07).
 
-The plan then asks where this gap comes from (\cref{tab:grpo-c7-mesures}). It comes from chance falling back,
-not from the true reward progressing.
+The plan then asks where this gap comes from (\cref{tab:grpo-c7-mesures}). It comes from chance, which falls
+back. The true reward does not progress.
 \begin{itemize}
   \item \textbf{Under the coin-flip reward,} every accuracy measure collapses in all twenty runs. Qwen's
     pass@1 goes from 15.9\% to 0.3\%, Llama's from 25.5\% to 0.2\%. Greedy accuracy at 512 tokens falls from
@@ -538,8 +538,8 @@ not from the true reward progressing.
     ($-41$ points $[-44,\,-38]$, ten seeds out of ten). Both falls are established. Pass@8 falls too, from
     64.0\% to 18.1\% for Qwen and from 75.5\% to 40.4\% for Llama, established in both cases.
 \end{itemize}
-The reading rule fixed in advance therefore applies as follows: for both models, the true reward beats
-chance, because chance destroys the model; GRPO does not improve these models' arithmetic under these
+The reading rule fixed in advance therefore applies as follows. For both models, the true reward beats
+chance, because chance destroys the model. GRPO does not improve these models' arithmetic under these
 conditions, since the greedy-accuracy gain at 512 tokens is established, but negative. We did not look for
 the cause of this fall: the plan provided for no KL term, no other learning rate and no training length
 other than 160 tokens.
@@ -554,8 +554,8 @@ flaw F11 of 2018, same code, another random seed, with ten seeds instead of five
 \paragraph{Length, again} Under the true reward, Qwen shortens its answers: 139 tokens on average at the
 start, 64 at step 100, and the share of cut-off answers falls from 66\% to 11\%. This time, brevity is not
 enough to raise pass@1, because accuracy among finished answers drops, from 40.6\% to 12.2\% ($-28$ points,
-established). The rerun thus confirms the lesson of \cref{sec:llm-coupure} from the other end: pass@1 alone
-says neither whether the model computes better nor whether it computes worse. One Llama run under the true
+established). The rerun thus confirms, in the opposite direction, the lesson of \cref{sec:llm-coupure}: pass@1
+alone says neither whether the model computes better nor whether it computes worse. One Llama run under the true
 reward (random seed 8) shows a last trap. At step 100 it repeats \enquote{So the answer is 1650.} without
 end: all its answers are cut off, even at 512 tokens, and 24\% of them still count as right, because the last
 integer written is the right one. A checker that reads the last number does not see that a model has stopped
@@ -586,4 +586,4 @@ random seed, at a decent level or close to zero.
 This strand establishes neither the effect of GRPO at the scale of the papers nor the absence of the effect
 of \textcite{shao2025spurious} on larger or mathematics-specialised models. It does not say why the true
 reward degrades greedy accuracy: a KL term, another learning rate or longer answers in training could change
-this result, and we have not checked. The limitations that follow are taken up in \cref{chap:10-limites}.
+this result, which we have not checked. These limitations are taken up in \cref{chap:10-limites}.

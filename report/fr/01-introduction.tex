@@ -260,11 +260,11 @@ modèles de langue entraînés avec GRPO. Les chapitres~\ref{chap:05-experiences
   sous notre protocole. Avec un facteur d'actualisation de 0,99 au lieu de 0,999, la recette fait de
   nouveau courir le robot, à \num{2649} (\cref{sec:e6}).
   \item \textbf{Volet exploratoire : sur de petits modèles de langue, GRPO n'apprend pas à mieux multiplier.}
-  À cinq graines aléatoires, l'avantage apparent de Qwen était dû à des réponses plus courtes : le
+  À cinq graines aléatoires, le gain apparent de Qwen venait de réponses plus courtes : le
   pourcentage de réponses coupées diminuait de 75~\% à 6~\% et la justesse des réponses finies n'augmentait
   pas (\cref{sec:llm-resultats}). À dix graines aléatoires, la vraie récompense fait mieux qu'une récompense
   tirée à pile ou face pour les deux modèles, de 11 et 24~points de pass@1, parce que pile ou face détruit le
-  modèle. Sous la vraie récompense, la justesse gloutonne baisse de 19 et 41~points (\cref{sec:llm-relance}).
+  modèle. Sous la vraie récompense, la justesse gloutonne à 512 jetons baisse de 19 et 41~points (\cref{sec:llm-relance}).
 \end{enumerate}
 
 \paragraph{Ce qui est nouveau dans la méthode}

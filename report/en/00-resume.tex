@@ -46,8 +46,8 @@ At a small scale (two models of 0.5 and 1~billion parameters, one multiplication
 series with five random seeds concluded nothing: the apparent gain of Qwen, the 0.5-billion model, came
 from shorter answers, cut off less often by the length limit. A rerun with ten random seeds, analysed
 under a plan written in advance, establishes for both models that the true reward beats a coin-flip
-reward. That gap comes from the fall under the coin flip: under the true reward, no accuracy measure
-goes up, and greedy accuracy goes down.
+reward. That gap comes from the fall under the coin flip. Under the true reward, no accuracy measure
+goes up and greedy accuracy at 512 tokens goes down.
 
 \paragraph{The short version}
 The blog post \href{https://deraison.ai/en/blog/listen-to-joelle-pineau}{\texttt{deraison.ai/en/blog/listen-to-joelle-pineau}}
