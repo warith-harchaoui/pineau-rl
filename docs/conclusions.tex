@@ -1012,7 +1012,11 @@ bibliothèques, la recette réglée du recueil fait moins bien que les
 valeurs par défaut sur Hopper. E6 ne montre donc pas une référence mal
 réglée par ses auteurs. Elle montre qu'un réglage publié vieillit avec
 les logiciels qui l'entourent et qu'un résultat trop beau se vérifie
-jusqu'au bout.
+jusqu'au bout. Un seul réglage fige le robot aujourd'hui : avec un
+facteur d'actualisation de 0,99 au lieu de 0,999, la recette obtient 2
+649 {[}1 671, 3 377{]}, devant la recette à 0,999 (p de Holm = 0,003) et
+à égalité avec les valeurs par défaut ; 20 \% de ses épisodes restent
+debout sans avancer, contre 87 \% à 0,999.
 
 \section{Les graines aléatoires et la statistique (F8 à
 F12)}\label{les-graines-aluxe9atoires-et-la-statistique-f8-uxe0-f12}
@@ -1510,9 +1514,13 @@ final.
 se séparent (E3) : PyTorch l'emporte sur Walker2d (2 204 contre 1 435 ;
 probabilité que JAX fasse mieux 0,30, de 0,15 à 0,48) et JAX sur Swimmer
 (115 contre 107 ; 0,79, de 0,63 à 0,91). Les écarts ressemblent à ceux
-de dix graines ; les graines ajoutées resserrent les intervalles.
-Ensuite, les comparaisons serrées sont plus difficiles que dix graines
-ne le laissaient voir (E5). Le bon ordre est désormais celui des
+de dix graines ; les graines ajoutées resserrent les intervalles. À
+quarante graines, l'avance de PyTorch sur Walker2d passe la correction
+de Holm (2 233 contre 1 512, p de Holm = 0,02). Échanger
+l'initialisation orthogonale entre les deux programmes ne referme pas
+l'écart de façon établie (p de Holm de 0,23 à 0,70) : sa cause reste
+inconnue. Ensuite, les comparaisons serrées sont plus difficiles que dix
+graines ne le laissaient voir (E5). Le bon ordre est désormais celui des
 moyennes de vingt essais, et les tirages se font parmi les vingt. Sur
 les 24 comparaisons, la médiane ne bouge presque pas (93 \% avec trois
 graines, 97 \% avec cinq). Pour les 8 comparaisons proches, elle tombe à
@@ -1636,6 +1644,23 @@ de −11 points, de −11 à −10. Sur CPU seul, la vraie récompense n'apporte
 ne séparent pas les deux causes, parce que le matériel a changé avec la
 graine aléatoire. Données : \texttt{sim/llm/results/gains\_5.json} et
 \texttt{extra\_5.json}.
+
+\textbf{Quarante essais GRPO, dix graines aléatoires.} L'écart 20 du
+protocole, écrit avant tout essai, relance l'expérience entière : dix
+graines aléatoires par modèle et par récompense, sans pénalité de
+répétition, tous les essais sur GPU, un pilote sur des problèmes tenus
+hors du test, 300 problèmes de test et une justesse gloutonne mesurée à
+512 jetons. Les 40 essais atteignent le pas 100 ; six ont échoué une
+première fois et abouti à leur relance. Le contraste principal est
+établi pour les deux modèles : la vraie récompense fait mieux que la
+récompense tirée au sort de +11 points de pass@1 pour Qwen (de +2 à +20)
+et de +24 points pour Llama (de +21 à +27). Il vient de la chute sous
+pile ou face, qui détruit le modèle dans les vingt essais. Sous la vraie
+récompense, le pass@1 ne monte pas (−4 points pour Qwen, −1 pour Llama)
+et la justesse gloutonne à 512 jetons baisse, de 32 \% à 13 \% pour Qwen
+et de 70 \% à 29 \% pour Llama, deux baisses établies. GRPO n'apprend
+pas à ces petits modèles à mieux multiplier. Données :
+\texttt{sim/llm/results/c7\_stats.json}.
 
 \section{Les remèdes : liste de contrôle et défi de
 reproduction}\label{les-remuxe8des-liste-de-contruxf4le-et-duxe9fi-de-reproduction}

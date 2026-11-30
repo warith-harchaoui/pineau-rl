@@ -966,7 +966,11 @@ the current versions of the libraries, the collection's tuned recipe
 does worse than the default values on Hopper. So E6 does not show a
 baseline badly tuned by its authors. It shows that a published setting
 ages with the software around it and that a result that looks too good
-deserves checking all the way through.
+deserves checking all the way through. A single setting freezes the
+robot today: with a discount factor of 0.99 instead of 0.999, the recipe
+scores 2,649 {[}1,671, 3,377{]}, ahead of the recipe at 0.999 (Holm p =
+0.003) and tied with the default values; 20\% of its episodes stand
+without moving forward, against 87\% at 0.999.
 
 \section{Random seeds and statistics (F8 to
 F12)}\label{random-seeds-and-statistics-f8-to-f12}
@@ -1441,15 +1445,18 @@ exactly.
 separate (E3): PyTorch wins on Walker2d (2,204 against 1,435;
 probability that JAX does better 0.30, from 0.15 to 0.48) and JAX on
 Swimmer (115 against 107; 0.79, from 0.63 to 0.91). The gaps resemble
-those at ten seeds; the added seeds narrow the intervals. Next, close
-comparisons are harder than ten seeds suggested (E5). The right order is
-now that of the means of twenty runs, and the draws come from the
-twenty. Over the 24 comparisons, the median barely moves (93\% with
-three random seeds, 97\% with five). For the 8 close comparisons, it
-falls to 59\%, 62\%, 67\% and 74\% with three, five, ten and twenty
-random seeds, against 65\%, 71\%, 77\% and 85\% at ten seeds. With five
-random seeds, a gap of this size is read backwards more than one time in
-three.
+those at ten seeds; the added seeds narrow the intervals. At forty
+seeds, PyTorch's lead on Walker2d passes Holm's correction (2,233
+against 1,512, Holm p = 0.02). Swapping the orthogonal initialisation
+between the two programs does not close the gap in a settled way (Holm p
+from 0.23 to 0.70): its cause remains unknown. Next, close comparisons
+are harder than ten seeds suggested (E5). The right order is now that of
+the means of twenty runs, and the draws come from the twenty. Over the
+24 comparisons, the median barely moves (93\% with three random seeds,
+97\% with five). For the 8 close comparisons, it falls to 59\%, 62\%,
+67\% and 74\% with three, five, ten and twenty random seeds, against
+65\%, 71\%, 77\% and 85\% at ten seeds. With five random seeds, a gap of
+this size is read backwards more than one time in three.
 
 \textbf{Equal budget, the nuance that weighs.} PPO trains for a million
 steps, five times more than SAC and CrossQ. Deviation 12 therefore reads
@@ -1560,6 +1567,22 @@ brings Qwen no detectable gain. Two GPU runs against three CPU runs do
 not separate the two causes, because the hardware changed with the
 random seed. Data: \texttt{sim/llm/results/gains\_5.json} and
 \texttt{extra\_5.json}.
+
+\textbf{Forty GRPO runs, ten random seeds.} Deviation 20 of the
+protocol, written before any run, reruns the whole experiment: ten
+random seeds per model and per reward, no repetition penalty, every run
+on the GPU, a pilot on problems kept out of the test set, 300 test
+problems and a greedy accuracy measured at 512 tokens. All 40 runs reach
+step 100; six failed once and finished when relaunched. The main
+contrast is established for both models: the true reward beats the
+randomly drawn reward by +11 points of pass@1 for Qwen (from +2 to +20)
+and by +24 points for Llama (from +21 to +27). It comes from the fall
+under the coin flip, which destroys the model in all twenty runs. Under
+the true reward, pass@1 does not go up (−4 points for Qwen, −1 for
+Llama) and greedy accuracy at 512 tokens goes down, from 32\% to 13\%
+for Qwen and from 70\% to 29\% for Llama, two established falls. GRPO
+does not teach these small models to multiply any better. Data:
+\texttt{sim/llm/results/c7\_stats.json}.
 
 \section{The remedies: a checklist and a reproducibility
 challenge}\label{the-remedies-a-checklist-and-a-reproducibility-challenge}
