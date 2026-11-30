@@ -975,6 +975,18 @@ Qwen aucun gain détectable. Deux essais sur GPU contre trois sur CPU ne sépare
 parce que le matériel a changé avec la graine aléatoire. Données : `sim/llm/results/gains_5.json` et
 `extra_5.json`.
 
+**Quarante essais GRPO, dix graines aléatoires.** L'écart 20 du protocole, écrit avant tout essai,
+relance l'expérience entière : dix graines aléatoires par modèle et par récompense, sans pénalité de
+répétition, tous les essais sur GPU, un pilote sur des problèmes tenus hors du test, 300 problèmes de
+test et une justesse gloutonne mesurée à 512 jetons. Les 40 essais atteignent le pas 100 ; six ont
+échoué une première fois et abouti à leur relance. Le contraste principal est établi pour les deux
+modèles : la vraie récompense fait mieux que la récompense tirée au sort de +11 points de pass@1 pour
+Qwen (de +2 à +20) et de +24 points pour Llama (de +21 à +27). Il vient de la chute sous pile ou face,
+qui détruit le modèle dans les vingt essais. Sous la vraie récompense, le pass@1 ne monte pas (−4
+points pour Qwen, −1 pour Llama) et la justesse gloutonne à 512 jetons baisse, de 32 % à 13 % pour
+Qwen et de 70 % à 29 % pour Llama, deux baisses établies. GRPO n'apprend pas à ces petits modèles à
+mieux multiplier. Données : `sim/llm/results/c7_stats.json`.
+
 # Les remèdes : liste de contrôle et défi de reproduction
 
 **La liste de contrôle.** Pineau ne s'arrêtait pas au constat. Elle proposait une liste de contrôle

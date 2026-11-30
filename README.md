@@ -60,8 +60,10 @@ recomputed from the committed results, and every survey decision against the quo
   recipe makes the robot run again.
 - **Language models.** In our hand-written GRPO, part of the measured gain comes from answers cut off
   at 160 tokens, a lesson the random reward never teaches. With five random seeds, the interval of
-  Qwen's mean gain with the true reward contains zero (+14 points, from −3 to +34): the gain rests on
-  the two runs made on the GPU. Hardware and random seed changed together.
+  Qwen's mean gain with the true reward contains zero (+14 points, from −3 to +34). A rerun with ten
+  random seeds, analysed under a plan fixed in advance, establishes that the true reward beats the coin
+  flip for both models (+11 and +24 points of pass@1), but only because the coin flip destroys the
+  model: under the true reward, pass@1 does not rise and greedy accuracy falls.
 
 The full argument is the technical report above. The short version is the blog post,
 [deraison.ai/en/blog/listen-to-joelle-pineau](https://deraison.ai/en/blog/listen-to-joelle-pineau). A synthesis with every source:
@@ -157,7 +159,7 @@ cd sim && P=4 ./drive.sh                 # every line of jobs.txt, four at a tim
 ```
 
 The 250 training runs of the first phase add up to about 260 core-hours, so a little under three days on
-four cores. The twelve GRPO runs add about 27 hours, the eight added for five random seeds about 33 more; the official RL Baselines3 Zoo pipeline of
+four cores. The twelve GRPO runs add about 27 hours, the eight added for five random seeds about 33 more, the forty of the ten-seed rerun (`sim/llm/c7.sh`) about 48 GPU hours; the official RL Baselines3 Zoo pipeline of
 E6 (`sim/zoo_official.sh`), ten runs more. The consolidation, finished on 21 November 2026 (`sim/jobs_seeds20.txt`,
 `sim/jobs_consolidation.txt`), adds 160 training runs (about 200 core-hours estimated; ten of them,
 PPO-SB3 on HalfCheetah, already existed for E1) then 320 re-evaluations

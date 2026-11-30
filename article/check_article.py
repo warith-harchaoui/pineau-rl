@@ -408,6 +408,39 @@ cutn = sum(int(x["share"]) for x in TRC["fr"] if x["type"].startswith("Coupée")
 tot = sum(int(x["share"]) for x in TRC["fr"])
 claim("GRPO base model cut", f"{cutn} réponses sur {tot}", f"{cutn} answers out of {tot}")
 claim("GRPO base model cut, prose", f"Sur {tot} réponses issues du modèle initial", f"{cutn} answers out of {tot}")
+# The rerun with ten random seeds (LLM_PROTOCOL deviation 20: sim/llm/results/c7_stats.json and the run files).
+C7 = J("sim/llm/results/c7_stats.json")
+assert C7["n_runs"] == 40
+c7c, c7g = C7["contrasts"], C7["gains"]
+assert c7c["qwen05_c7 pass1"]["established_main"] and c7c["llama1_c7 pass1"]["established_main"]
+claim("GRPO c7 contrasts", *both(lambda l: (f"{sg(c7c['qwen05_c7 pass1']['diff'] * 100)} points de réussite pour Qwen, {sg(c7c['llama1_c7 pass1']['diff'] * 100)} pour Llama, deux écarts établis" if l == "fr" else
+                                            f"{sg(c7c['qwen05_c7 pass1']['diff'] * 100)} points of success for Qwen, {sg(c7c['llama1_c7 pass1']['diff'] * 100)} for Llama, two established gaps")))
+assert all(c7g[f"{m}_c7 random {k}"]["positive"] == 0 for m in ("qwen05", "llama1") for k in ("pass1", "greedy512", "pass8"))
+assert not c7g["qwen05_c7 true pass1"]["established"] and not c7g["llama1_c7 true pass1"]["established"]
+claim("GRPO c7 true pass1", *both(lambda l: (f"{sg(c7g['qwen05_c7 true pass1']['mean'] * 100)} points pour Qwen, {sg(c7g['llama1_c7 true pass1']['mean'] * 100)} pour Llama" if l == "fr" else
+                                             f"{sg(c7g['qwen05_c7 true pass1']['mean'] * 100)} points for Qwen, {sg(c7g['llama1_c7 true pass1']['mean'] * 100)} for Llama")))
+
+
+def c7ev(m, r):
+    """Step-0 and step-100 evaluations of the ten runs of a configuration."""
+    out = []
+    for s in range(10):
+        ev = {x["step"]: x for x in map(json.loads, open(ROOT / f"sim/llm/results/{m}_c7/mul2/{r}/seed{s}.jsonl")) if "pass1" in x}
+        out.append((ev[0], ev[100]))
+    return out
+
+
+lvl = lambda m, k, i: sum(e[i][k] for e in c7ev(m, "true")) / 10
+assert c7g["qwen05_c7 true greedy512"]["established"] and c7g["llama1_c7 true greedy512"]["established"]
+claim("GRPO c7 greedy512", *both(lambda l: ("{} pour Qwen, {} pour Llama" if l == "fr" else "{} for Qwen, {} for Llama").format(
+    *[de_a(pct(hu(lvl(m, "greedy512", 0), 2), l), pct(hu(lvl(m, "greedy512", 1), 2), l), l) for m in ("qwen05", "llama1")])))
+assert {e[1]["n_items"] for m in ("qwen05", "llama1") for e in c7ev(m, "true")} == {300}
+claim("512 tokens", "(512 jetons)", "(512 tokens)")
+assert "greedy512" in (ROOT / "sim/llm/grpo.py").read_text() and "512" in (ROOT / "sim/llm/grpo.py").read_text()
+qe = sorted(e[1]["pass1"] for e in c7ev("qwen05", "true"))
+assert qe[4] < 0.005 < 0.15 < qe[5]
+claim("GRPO c7 Qwen two groups", *both(lambda l: (f"cinq essais Qwen finissent entre {pct(hu(qe[5], 2), l)} et {pct(hu(qe[9], 2), l)} de réussite, les cinq autres à {pct(hu(qe[4], 3), l, 1)} au plus" if l == "fr" else
+                                                  f"five Qwen runs end between {pct(hu(qe[5], 2), l)} and {pct(hu(qe[9], 2), l)} success, the other five at {pct(hu(qe[4], 3), l, 1)} at most")))
 claim("GRPO base model cut, prose 2", f"{cutn} sont coupées sans obtenir de résultat", f"{cutn} answers out of {tot}")
 
 

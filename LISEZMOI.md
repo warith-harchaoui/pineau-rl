@@ -65,8 +65,10 @@ commités, et chaque décision du sondage, face à la citation et à la page sur
 - **Les modèles de langue.** Dans notre GRPO écrit à la main, une part du gain mesuré vient des
   réponses coupées à 160 jetons, une leçon que la récompense au hasard n'enseigne jamais. Avec cinq
   graines aléatoires, l'intervalle du gain moyen de Qwen avec la vraie récompense contient zéro
-  (+14 points, de −3 à +34) : le gain repose sur les deux essais faits sur GPU. Le matériel et la
-  graine aléatoire y ont changé ensemble.
+  (+14 points, de −3 à +34). Une relance à dix graines aléatoires, analysée selon un plan fixé
+  d'avance, établit que la vraie récompense bat pile ou face pour les deux modèles (+11 et +24 points
+  de pass@1), mais seulement parce que pile ou face détruit le modèle : sous la vraie récompense, le
+  pass@1 ne monte pas et la justesse gloutonne baisse.
 
 L'argument complet est le rapport technique ci-dessus. La version courte est le billet de blog,
 [deraison.ai/blog/ecouter-joelle-pineau](https://deraison.ai/blog/ecouter-joelle-pineau). Une synthèse avec chaque source :
@@ -164,7 +166,7 @@ cd sim && P=4 ./drive.sh                 # chaque ligne de jobs.txt, quatre à l
 ```
 
 Les 250 entraînements de la première phase totalisent environ 260 heures-cœur, soit un peu moins de trois jours
-sur quatre cœurs. Les douze essais de GRPO ajoutent environ 27 heures, les huit ajoutés pour cinq graines aléatoires environ 33 de plus ; la chaîne officielle de
+sur quatre cœurs. Les douze essais de GRPO ajoutent environ 27 heures, les huit ajoutés pour cinq graines aléatoires environ 33 de plus, les quarante de la relance à dix graines (`sim/llm/c7.sh`) environ 48 heures de GPU ; la chaîne officielle de
 RL Baselines3 Zoo pour E6 (`sim/zoo_official.sh`), dix essais de plus. La consolidation, finie le
 21 novembre 2026 (`sim/jobs_seeds20.txt`, `sim/jobs_consolidation.txt`), ajoute 160 entraînements,
 environ 200 heures-cœur estimées (dix d'entre eux, PPO-SB3 sur HalfCheetah, existaient déjà pour

@@ -916,6 +916,17 @@ alone, the true reward brings Qwen no detectable gain. Two GPU runs against thre
 separate the two causes, because the hardware changed with the random seed. Data:
 `sim/llm/results/gains_5.json` and `extra_5.json`.
 
+**Forty GRPO runs, ten random seeds.** Deviation 20 of the protocol, written before any run, reruns
+the whole experiment: ten random seeds per model and per reward, no repetition penalty, every run on
+the GPU, a pilot on problems kept out of the test set, 300 test problems and a greedy accuracy
+measured at 512 tokens. All 40 runs reach step 100; six failed once and finished when relaunched. The
+main contrast is established for both models: the true reward beats the randomly drawn reward by
++11 points of pass@1 for Qwen (from +2 to +20) and by +24 points for Llama (from +21 to +27). It comes
+from the fall under the coin flip, which destroys the model in all twenty runs. Under the true
+reward, pass@1 does not go up (−4 points for Qwen, −1 for Llama) and greedy accuracy at 512 tokens
+goes down, from 32% to 13% for Qwen and from 70% to 29% for Llama, two established falls. GRPO does
+not teach these small models to multiply any better. Data: `sim/llm/results/c7_stats.json`.
+
 # The remedies: a checklist and a reproducibility challenge
 
 **The checklist.** Pineau went beyond the diagnosis. She proposed a reproducibility checklist (pages
