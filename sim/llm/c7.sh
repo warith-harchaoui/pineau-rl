@@ -59,6 +59,8 @@ one() {  # one <model id> <tag> <reward> <seed> <micro>: 0 finished or given up,
   local pid=$!
   while kill -0 $pid 2>/dev/null; do
     if ! in_window; then kill $pid; wait $pid 2>/dev/null; resume_main; log "07:00 reached, stopped $2 $3 $4 (not a failure)"; return 1; fi
+    if [ "$(df -g . | awk 'NR==2 {print $4}')" -lt "${STOP_FREE_GB:-5}" ]; then  # deviation 25: swap can fill the disk mid-run
+      kill $pid; wait $pid 2>/dev/null; resume_main; log "disk under ${STOP_FREE_GB:-5} GB, stopped $2 $3 $4 (not a failure)"; return 1; fi
     sleep 60
   done
   resume_main
