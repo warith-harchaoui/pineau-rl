@@ -52,7 +52,7 @@ Chemin & Contenu \\
 \file{sim/llm/} & Le volet GRPO : protocole, \file{grpo.py}, lanceurs, diagnostics
   (\file{diag/}), journaux, résultats, \file{summary.py} et \file{logs\_stats.py}. La relance
   GRPO : son lanceur \file{c7.sh} et son analyse \file{c7\_stats.py}, écrite avant tout
-  essai. \\
+  essai (\file{results/c7\_stats.json}). \\
 \file{src/pineau\_rl/} & Le paquet Python des calculs réutilisables (\cref{sec:paquet}). \\
 \file{tests/} & Les tests unitaires (\cref{sec:tests}). \\
 \file{envs/} & Les environnements figés, la plateforme et la chaîne de documents
@@ -440,8 +440,9 @@ nombre d'essais, le nombre de pas, la durée murale médiane d'un essai et la so
 Les essais GRPO ont des durées très différentes selon l'appareil. D'après le champ \texttt{wall} de
 leurs journaux au pas 100, un essai Qwen a pris de 42 à 52 minutes sur GPU et de 4,3 à 11,4 heures
 sur CPU, un essai Llama de 69 à 148 minutes sur GPU. Ces écarts reflètent aussi la charge variable
-de la machine. La relance GRPO prévoit, d'après ces journaux, environ 58 heures de GPU pour ses
-quarante essais, à lancer machine au repos.
+de la machine. Les quarante essais de la relance GRPO, tous sur GPU, ont pris de 23 à 104 minutes
+pour Qwen et de 39 à 150 minutes pour Llama, évaluations comprises, soit environ 48 heures de GPU
+(champ \texttt{wall} de \file{sim/llm/logs/c7.out}).
 
 \section{Les registres des tentatives}
 \label{sec:registres}

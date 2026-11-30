@@ -111,7 +111,8 @@ La même relecture a trouvé quatre défauts de notre fait, que nous avons corri
 comptait des triplets au lieu de paires qui s'inversent. Le facteur qui relie les deux $t$ de B1
 était mal écrit : les deux versions sont publiées côte à côte (\cref{sec:e2,sec:b1}). Qwen a tourné
 avec une pénalité de répétition et le pilote GRPO a lu le jeu de test : ces deux défauts changent la
-lecture du volet GRPO, pas ses chiffres. Une relecture critique du dépôt public a aussi trouvé des
+lecture de la première série GRPO, pas ses chiffres, et la relance à dix graines aléatoires en est
+exempte. Une relecture critique du dépôt public a aussi trouvé des
 erreurs de détail dans ce que nos protocoles disaient avoir déjà vu, que nous avons corrigées sans effet sur aucun
 verdict. Un lecteur qui refuse une analyse exploratoire peut refaire chaque calcul sans elle à partir
 des fichiers commités.
@@ -128,7 +129,10 @@ Ces faits ne favorisent aucun programme.
 
 \subsection{Le volet GRPO}
 
-Trois défauts du volet GRPO touchent la cause des effets mesurés.
+Trois défauts de la première série GRPO touchent la cause des effets mesurés. La relance à dix graines
+aléatoires les corrige : un seul appareil, pas de pénalité de répétition, un pilote sur des problèmes hors
+du test (\cref{sec:llm-relance}). Elle garde un défaut : sur le GPU, pour deux graines aléatoires sur dix,
+Llama est parti de deux évaluations différentes avec les mêmes tirages.
 \begin{itemize}
   \item \textbf{Le matériel change avec la graine aléatoire.} Pour Qwen, les deux essais à vraie
         récompense qui donnent le gain ont tourné sur GPU, les trois qui n'en donnent pas sur CPU.
@@ -219,7 +223,9 @@ macOS et pour arm64. Une autre machine donnerait d'autres courbes pour la même 
 
 Le volet GRPO est une illustration : deux modèles de 0,5 et 1 milliard de paramètres, une tâche de
 multiplication, 100 pas, des groupes de 8 réponses, des réponses limitées à 160 jetons, aucun terme
-KL. \textcite{shao2025spurious} travaillent sur des modèles de 7 milliards de paramètres spécialisés
+KL, un taux d'apprentissage non réglé. La baisse de la justesse gloutonne sous la vraie récompense
+vaut pour ces réglages : nous n'avons pas vérifié si un terme KL ou un autre taux l'éviterait.
+\textcite{shao2025spurious} travaillent sur des modèles de 7 milliards de paramètres spécialisés
 en mathématiques, sur MATH-500, avec bien plus de calcul. Notre volet ne réplique pas leur
 expérience et ne la réfute pas.
 
@@ -265,9 +271,11 @@ expérience et ne la réfute pas.
         (\cref{sec:programmes}). Échanger l'option ne referme pas l'écart de façon établie
         (\cref{sec:e3-init}) : la cause de E3 reste inconnue.
   \item \textbf{Le pass@1 du volet GRPO} mêle justesse et concision, puisqu'une réponse coupée
-        compte pour fausse (\cref{sec:llm-coupure}). Chez Qwen, le gain de pass@1 sous vraie
-        récompense s'explique tout entier par la baisse des réponses coupées. La justesse des
-        réponses finies, elle, ne monte pas (\cref{tab:grpo-mesures}).
+        compte pour fausse (\cref{sec:llm-coupure}). Dans la première série, le gain de pass@1 de Qwen
+        sous vraie récompense s'expliquait tout entier par la baisse des réponses coupées
+        (\cref{tab:grpo-mesures}). La relance ajoute donc la justesse gloutonne à 512 jetons, que la
+        limite ne touche presque pas. Le vérificateur lit le dernier entier : une réponse qui répète
+        la bonne valeur sans jamais finir compte pour juste (\cref{sec:llm-relance}).
   \item \textbf{Les notes de coût et de risque} qui ont mis à l'épreuve la thèse du coût viennent de
         trois modèles d'IA agentique, de trois tailles différentes. Leur accord entre eux ne
         garantit pas qu'un chercheur noterait de même.
@@ -332,7 +340,8 @@ n'a que 126 rééchantillons distincts, dix avec trois graines aléatoires. Les 
 percentile du protocole sont trop étroits : sur cinq graines aléatoires, ils n'ont qu'environ 60~\%
 de la largeur d'un intervalle de Student. Le test exact de signe ne descend jamais sous
 $p = 2/32 = 0{,}0625$ avec cinq graines aléatoires, si bien qu'aucun gain à l'intérieur d'une
-configuration ne peut être établi, même quand les cinq graines aléatoires vont dans le même sens. Un intervalle qui contient zéro dit que nous ne pouvons pas conclure, pas
+configuration ne peut être établi, même quand les cinq graines aléatoires vont dans le même sens. La
+relance passe à dix graines aléatoires, où le test du signe descend à $2/1\,024$. Un intervalle qui contient zéro dit que nous ne pouvons pas conclure, pas
 que l'effet est nul.
 
 \paragraph{Les intervalles bootstrap} Les intervalles de rliable dépendent du générateur global de

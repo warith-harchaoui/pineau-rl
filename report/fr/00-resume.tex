@@ -44,9 +44,13 @@ alors que l'agent publié avec elle en 2022 court. Changer un seul réglage, le 
 d'actualisation, suffit à faire courir de nouveau le robot d'aujourd'hui.
 
 \paragraph{Un volet exploratoire sur les modèles de langue}
-À petite échelle (deux modèles de 0,5 et 1~milliard de paramètres, cinq graines aléatoires), GRPO
-(\emph{Group Relative Policy Optimization}) n'apporte aucun gain établi. Le gain apparent de Qwen, le modèle de 0,5~milliard, vient de réponses plus courtes, moins
-souvent coupées par la limite de longueur, et non de réponses plus justes. Ce volet montre un piège de mesure, sans juger GRPO.
+À petite échelle (deux modèles de 0,5 et 1~milliard de paramètres, une tâche de multiplication),
+GRPO (\emph{Group Relative Policy Optimization}) n'apprend pas aux modèles à mieux multiplier. Une première
+série à cinq graines aléatoires ne concluait rien : le gain apparent de Qwen, le modèle de 0,5~milliard,
+venait de réponses plus courtes, moins souvent coupées par la limite de longueur. Une relance à dix graines
+aléatoires, analysée selon un plan écrit d'avance, établit pour les deux modèles que la vraie récompense fait
+mieux qu'une récompense tirée à pile ou face. Cet écart vient de la chute sous pile ou face : sous la vraie
+récompense, aucune mesure de justesse ne monte, et la justesse gloutonne baisse.
 
 \paragraph{La version courte}
 Le billet de blog \href{https://deraison.ai/blog/ecouter-joelle-pineau}{\texttt{deraison.ai/blog/ecouter-joelle-pineau}}

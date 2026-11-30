@@ -1,13 +1,16 @@
-\chapter{Les modèles de langue : un gain apparent fait de réponses plus courtes}\chaptermark{Le volet des modèles de langue}
+\chapter{Les modèles de langue : la vraie récompense bat le hasard sans apprendre à multiplier}\chaptermark{Le volet des modèles de langue}
 \label{chap:07-modeles-de-langue}
 
-Avec cinq graines aléatoires, aucun gain de GRPO n'est établi sur nos deux petits modèles de langue. Le gain
-apparent de Qwen venait de réponses plus courtes : la vraie récompense lui apprend à finir avant la limite
-de longueur, pas à mieux multiplier. Une récompense tirée au sort détruit la compétence de départ des deux
-familles de modèles. Les chapitres précédents traitent de programmes qui apprennent à agir dans un monde
-simulé. Ce volet, plus petit, porte sur les modèles d'IA générative qui écrivent du texte : le vocabulaire
-retenu, l'algorithme tel que nous l'avons écrit, le protocole, les essais et leurs résultats, puis le piège
-de mesure que ces essais ont révélé. Le protocole complet se trouve dans \file{sim/llm/LLM\_PROTOCOL.md}.
+Sur nos deux petits modèles de langue, GRPO ne leur apprend pas à mieux multiplier. Une première série à cinq
+graines aléatoires ne concluait rien : le gain apparent de Qwen venait de réponses plus courtes. Une relance à
+dix graines aléatoires, corrigée de ses défauts et analysée selon un plan écrit d'avance, établit pour les deux
+familles de modèles que la vraie récompense fait mieux qu'une récompense tirée à pile ou face. Cet avantage
+vient de la chute sous pile ou face, qui détruit la compétence de départ. Sous la vraie récompense, aucune
+mesure de justesse ne monte, et la justesse gloutonne baisse. Les chapitres précédents traitent de programmes
+qui apprennent à agir dans un monde simulé. Ce volet, plus petit, porte sur les modèles d'IA générative qui
+écrivent du texte : le vocabulaire retenu, l'algorithme tel que nous l'avons écrit, la première série et ses
+résultats, le piège de mesure qu'elle a révélé, puis la relance. Le protocole complet se trouve dans
+\file{sim/llm/LLM\_PROTOCOL.md}.
 
 \section{Le vocabulaire}
 \label{sec:llm-vocabulaire}
@@ -61,7 +64,7 @@ reprend la fonction objectif écrêtée de PPO \parencite{schulman2017ppo} et re
 critique, qui estime la valeur d'un état, par une normalisation au sein d'un groupe de réponses au
 même problème. Nous l'avons écrit à la main, en PyTorch, dans un seul fichier, \file{sim/llm/grpo.py}, pour
 contrôler chaque étape. Le fichier comptait 159 lignes pour les essais décrits ici. Il en compte 266 depuis
-l'ajout d'une relance (\cref{sec:llm-portee}), derrière l'option \texttt{-{}-c7}. Sans cette option, il refait
+l'ajout de la relance (\cref{sec:llm-relance}), derrière l'option \texttt{-{}-c7}. Sans cette option, il refait
 les essais décrits ici à l'identique. Aucune bibliothèque d'affinage n'intervient :
 le fichier n'importe que PyTorch et la bibliothèque Transformers, qui charge le modèle et son
 découpeur en jetons.
@@ -206,7 +209,7 @@ qui suppose qu'une réponse coupée n'est jamais juste (0 sur 23 dans le diagnos
 pass@8 répond à la question de \textcite{yue2025rlvr} : l'affinage élargit-il ce que le modèle sait faire, ou
 concentre-t-il sa probabilité sur des réponses qu'il trouvait déjà en plusieurs tirages ?
 
-\section{Le protocole et ses essais}
+\section{La première série : protocole et essais}
 \label{sec:llm-protocole}
 
 \paragraph{Modèles} Deux familles, deux petits modèles ouverts : Qwen2.5 de 0,5 milliard de
@@ -280,7 +283,7 @@ Llama, environ deux fois et demie plus lents que Qwen sur CPU, sont restés sur 
 seulement (\file{night.sh}), avec les garde-fous. Le \cref{tab:grpo} donne l'appareil de chaque
 essai.
 
-\section{Les résultats}
+\section{Les résultats de la première série}
 \label{sec:llm-resultats}
 
 \gentable{grpo}
@@ -467,26 +470,141 @@ l'entraînement et la justesse des réponses complètes. Sans ces trois nombres,
 que le gain mesure.
 \end{keybox}
 
+\section{La relance à dix graines aléatoires}
+\label{sec:llm-relance}
+
+La première série ne pouvait pas conclure. Avec cinq graines aléatoires, le test exact du signe ne descend
+jamais sous 0,0625. Qwen a tourné avec une pénalité de répétition. Le pilote avait lu le test, l'appareil
+changeait avec la graine aléatoire, et le journal ne gardait aucun verdict par problème. Nous avons donc
+relancé l'expérience entière, avec un plan écrit avant tout essai de cette relance. Les vingt essais de la
+première série restent publiés à part et n'entrent dans aucun calcul de la relance.
+
+\subsection{Ce qui change et ce qui reste}
+
+Les deux modèles et leurs révisions, la tâche \file{mul2}, les 4 problèmes et 8 réponses par pas, la
+limite de 160 jetons à l'entraînement, l'écrêtage à 0,2, les deux passes, Adam au taux de $3 \times 10^{-6}$,
+les 100 pas et l'absence de terme KL restent ceux de la \cref{sec:grpo}. L'option \texttt{-{}-c7} de
+\file{grpo.py} change six points.
+\begin{itemize}
+  \item La pénalité de répétition vaut 1,0 pour les deux modèles : les réponses de Qwen suivent désormais la
+    politique dont l'entraînement calcule les probabilités.
+  \item Le jeu de test compte 300 problèmes. Un jeu de pilote de 150 problèmes, distinct du test et de
+    l'entraînement, sert au seul pilote ; l'entraînement tire dans les 7\,294 problèmes restants.
+  \item L'évaluation a lieu aux pas 0 et 100, sur les 300 problèmes du test : une réponse gloutonne à 160
+    jetons, une réponse gloutonne à 512 jetons, que la limite de longueur ne touche presque pas, et 8 réponses
+    échantillonnées à 160 jetons par problème. Elle tire dans son propre flux de hasard, si bien que les deux
+    essais d'une même graine aléatoire évaluent le modèle de départ avec les mêmes tirages.
+  \item Un fichier par essai, \file{seed<graine>.items.jsonl.gz}, garde le verdict, la longueur et le
+    texte de chaque réponse d'évaluation, et le journal note chaque pas.
+  \item Le masque du gradient garde le premier jeton d'arrêt, et tous les jetons d'arrêt du modèle comptent
+    comme une fin de réponse.
+  \item Tous les essais tournent sur le GPU, un à la fois, les simulations suspendues pendant chaque essai
+    (\file{c7.sh}). Un essai qui échoue est relancé une fois ; un second échec compte comme un résultat,
+    jamais remplacé par un essai sur CPU.
+\end{itemize}
+Dix graines aléatoires (0 à 9) pour chaque modèle et chaque récompense donnent 40 essais. Le pilote, sans
+entraînement, a tourné une fois par modèle sur le jeu de pilote. Il ne décidait rien : il décrit le point
+de départ. Qwen y donne 6~\% de justesse gloutonne à 160 jetons et 34~\% à 512 jetons, 16~\% de pass@1 et
+66~\% de réponses coupées. Llama donne 66~\% de justesse gloutonne aux deux longueurs, 24~\% de pass@1 et
+1~\% de réponses coupées.
+
+\paragraph{Statistique fixée d'avance} Le gain d'un essai est la mesure au pas 100 moins la mesure au pas 0.
+Le contraste principal est la différence des gains moyens de pass@1 entre la vraie récompense et la récompense
+tirée au sort, par modèle, avec son intervalle de Welch et un test exact de permutation sur les 184\,756
+répartitions des vingt gains entre les deux récompenses, corrigé par Holm sur les deux modèles. Le même
+contraste en justesse gloutonne à 512 jetons et en pass@8 forme, avec pass@1, six contrastes coprincipaux,
+corrigés ensemble. Dans chaque configuration, l'intervalle de Student et le test exact du signe sur les 1\,024
+jeux de signes, corrigé par Holm sur les quatre configurations. Un effet est établi quand son intervalle
+exclut zéro et que son $p$ corrigé passe sous 0,05. Le plan fixait aussi la lecture : si le contraste
+principal est établi pour un modèle, le texte dit que la vraie récompense fait mieux que le hasard pour ce
+modèle, et il dit si la vraie récompense progresse ou si le hasard recule ; il ne dit que GRPO améliore
+l'arithmétique que si le gain de justesse gloutonne à 512 jetons sous la vraie récompense est établi
+(\file{sim/llm/c7\_stats.py}).
+
+\paragraph{Déroulement} Les 40 essais sont allés au bout. Six ont échoué une première fois, toujours sur le
+même garde-fou : cinq mises à jour de suite refusées, la norme du gradient avant écrêtage dépassant 1\,000.
+Relancés une fois, comme le plan le prévoit, les six ont abouti. Aucun essai n'a échoué deux fois. Les
+évaluations au pas 0 des deux essais d'une même graine aléatoire sont identiques pour les dix graines de Qwen
+et pour huit graines sur dix de Llama : pour les graines 1 et 2 de Llama, le calcul sur GPU a donné deux
+départs différents à partir des mêmes tirages.
+
+\subsection{Les résultats de la relance}
+
+\gentable{grpo-c7-contraste}
+
+Le contraste principal est établi pour les deux modèles (\cref{tab:grpo-c7-contraste}). Pour Qwen, la vraie
+récompense fait mieux que la récompense tirée au sort de $+11$~points de pass@1 $[+2\,;\,+20]$ (permutation
+exacte $p = 0{,}024$, Holm 0,024). Pour Llama, l'écart vaut $+24$~points $[+21\,;\,+27]$ ($p = 1 \times
+10^{-5}$, Holm $2 \times 10^{-5}$). Les trois contrastes coprincipaux de Llama sont établis. Ceux de Qwen
+vont dans le même sens, avec des intervalles qui excluent zéro, mais aucun ne passe la correction sur six
+($p$ Holm 0,07).
+
+Le plan demande ensuite d'où vient cet écart (\cref{tab:grpo-c7-mesures}). Il vient du hasard qui recule,
+pas de la vraie récompense qui progresse.
+\begin{itemize}
+  \item \textbf{Sous la récompense tirée au sort,} toutes les mesures de justesse s'effondrent dans les vingt
+    essais. Le pass@1 de Qwen passe de 15,9~\% à 0,3~\%, celui de Llama de 25,5~\% à 0,2~\%. La justesse
+    gloutonne à 512 jetons tombe de 31,7~\% à 0,8~\% pour Qwen, de 69,8~\% à 0,4~\% pour Llama. Sans
+    pénalité de répétition et avec dix graines aléatoires, la première série se confirme : à cette échelle, une
+    récompense tirée au sort ne reproduit pas le gain que \textcite{shao2025spurious} observent sur
+    Qwen2.5-Math-7B.
+  \item \textbf{Sous la vraie récompense, le pass@1 ne monte pas.} Le gain moyen vaut $-4$~points pour Qwen
+    $[-13\,;\,+5]$, cinq graines sur dix en hausse, et $-1$~point pour Llama $[-4\,;\,+1]$, trois graines
+    sur dix en hausse.
+  \item \textbf{Sous la vraie récompense, la justesse gloutonne à 512 jetons baisse,} de 31,7~\% à 12,5~\%
+    pour Qwen ($-19$~points $[-29\,;\,-9]$, neuf graines sur dix en baisse) et de 69,9~\% à 28,9~\% pour Llama
+    ($-41$~points $[-44\,;\,-38]$, dix graines sur dix). Les deux baisses sont établies. Le pass@8 baisse
+    aussi, de 64,0~\% à 18,1~\% pour Qwen et de 75,5~\% à 40,4~\% pour Llama, établi dans les deux cas.
+\end{itemize}
+La règle de lecture fixée d'avance s'applique donc ainsi : pour les deux modèles, la vraie récompense fait
+mieux que le hasard, parce que le hasard détruit le modèle ; GRPO n'améliore pas l'arithmétique de ces
+modèles dans ces conditions, puisque le gain de justesse gloutonne à 512 jetons est établi, mais négatif.
+Nous n'avons pas cherché la cause de cette baisse : le plan ne prévoyait ni terme KL, ni autre taux
+d'apprentissage, ni d'autre longueur d'entraînement que 160 jetons.
+
+\gentable{grpo-c7-mesures}
+
+\paragraph{Même programme, deux destins} Sous la vraie récompense, les essais Qwen se partagent en deux
+groupes. Cinq graines aléatoires (0, 1, 3, 7 et 8) finissent entre 16~\% et 31~\% de pass@1. Les cinq
+autres (2, 4, 5, 6 et 9) finissent à 0,4~\% ou moins, aussi bas que sous la récompense tirée au sort. Seule
+la graine aléatoire change d'un groupe à l'autre. C'est la faille F11 de 2018, même code, autre graine
+aléatoire, avec dix graines au lieu de cinq.
+
+\paragraph{La longueur, encore} Sous la vraie récompense, Qwen raccourcit ses réponses : 139 jetons en
+moyenne au départ, 64 au pas 100, et la part de réponses coupées tombe de 66~\% à 11~\%. Cette fois, la
+brièveté ne suffit pas à faire monter le pass@1, car la justesse parmi les réponses finies chute, de 40,6~\%
+à 12,2~\% ($-28$~points, établi). La relance confirme ainsi la leçon de la \cref{sec:llm-coupure} par l'autre
+bout : le pass@1 seul ne dit ni si le modèle calcule mieux, ni s'il calcule moins bien. Un essai Llama à
+vraie récompense (graine aléatoire 8) montre un dernier piège. Au pas 100, il répète sans fin
+\enquote{So the answer is 1650.} : toutes ses réponses sont coupées, même à 512 jetons, et 24~\% d'entre elles
+comptent pourtant pour justes, parce que le dernier entier écrit est le bon. Un vérificateur qui lit le
+dernier nombre ne voit pas qu'un modèle a cessé de terminer ses réponses.
+
+\paragraph{Des groupes sans gradient} Sous la vraie récompense, de 54~\% à 83~\% des groupes de huit
+réponses reçoivent huit fois la même récompense selon l'essai Qwen, de 62~\% à 73~\% selon l'essai Llama :
+ces groupes n'apportent aucun gradient. Sous la récompense tirée au sort, la pièce donne presque toujours des
+récompenses mêlées : 1,25~\% de groupes sans gradient au plus.
+
 \section{Ce que ce volet établit et ce qu'il n'établit pas}
 \label{sec:llm-portee}
 
-Ce volet établit quatre faits, pour deux petits modèles, une tâche de multiplication et 100 pas.
+La relance établit trois faits, pour deux petits modèles, une tâche de multiplication et 100 pas.
 \begin{itemize}
-  \item Avec la vraie récompense, la dispersion entre graines aléatoires est aussi grande que le gain moyen de
-    pass@1, comme dans le RL classique de 2018. Aucun gain de pass@1 n'est établi.
-  \item Une récompense tirée au sort fait chuter la réussite des deux familles, dans tous les essais et dans
-    les quatre mesures de justesse, là où elles sont définies. Un essai de Llama (graine aléatoire~1) ne finit
-    aucune réponse, si bien que la justesse des finies n'y existe pas et ne se calcule que sur les graines
-    aléatoires 0, 2 et 3. Cette chute donne à Llama son seul contraste établi entre les deux récompenses.
-  \item Chez Llama, la vraie récompense resserre la distribution échantillonnée : le pass@1 monte un peu, la
-    justesse gloutonne et le pass@8 chutent dans les cinq essais.
-  \item Chez Qwen, tout le gain de pass@1 est un gain de brièveté, puisque la justesse des réponses finies ne
-    monte pas.
+  \item Pour les deux familles, la vraie récompense fait mieux qu'une récompense tirée à pile ou face, en
+    pass@1 (contraste principal). Pour Llama, l'écart est aussi établi en justesse gloutonne à 512 jetons et en
+    pass@8.
+  \item Cet écart vient de la récompense tirée au sort, qui fait chuter toutes les mesures de justesse dans
+    les vingt essais. La vraie récompense ne fait monter aucune d'elles.
+  \item Sous la vraie récompense, la justesse gloutonne à 512 jetons et le pass@8 baissent pour les deux
+    modèles. GRPO, tel que nous l'avons écrit et réglé, n'apprend pas à ces modèles à mieux multiplier.
 \end{itemize}
-Deux défauts de notre fait pèsent sur ces faits : la pénalité de répétition de Qwen et un pilote qui a lu le
-test. Avec cinq graines aléatoires, aucun gain ne peut être établi dans une configuration. 
+La première série, à cinq graines aléatoires, en avait déjà montré deux de plus : chez Qwen, sous pénalité
+de répétition, tout le gain de pass@1 était un gain de brièveté, et chez Llama la vraie récompense resserrait
+la distribution échantillonnée. Les deux séries montrent aussi la faille F11 : sous la vraie récompense, la
+même configuration finit, selon la seule graine aléatoire, à un niveau correct ou à presque zéro.
 
 Ce volet n'établit ni l'effet de GRPO à l'échelle des articles, ni l'absence de l'effet de
-\textcite{shao2025spurious} sur des modèles plus grands ou spécialisés en mathématiques. Il ne
-sépare pas l'effet du matériel de celui de la graine aléatoire pour Qwen. Les limites qui en
-découlent sont reprises au \cref{chap:10-limites}.
+\textcite{shao2025spurious} sur des modèles plus grands ou spécialisés en mathématiques. Il ne dit pas
+pourquoi la vraie récompense dégrade la justesse gloutonne : un terme KL, un autre taux d'apprentissage ou des
+réponses plus longues à l'entraînement pourraient changer ce résultat, et nous ne l'avons pas vérifié. Les
+limites qui en découlent sont reprises au \cref{chap:10-limites}.

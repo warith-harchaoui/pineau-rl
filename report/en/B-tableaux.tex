@@ -104,6 +104,9 @@ Table & Content & Source file \\
 \Cref{tab:grpo-mesures} & Five measures per configuration, percentile and Student intervals & \file{logs\_stats\_5.json} \\
 \Cref{tab:grpo-contraste} & True reward against randomly drawn reward &
   \file{logs\_stats\_5.json} \\
+\Cref{tab:grpo-c7-mesures} & Rerun with ten seeds: six measures per configuration & \file{c7\_stats.json} \\
+\Cref{tab:grpo-c7-contraste} & Rerun with ten seeds: true reward against coin flip &
+  \file{c7\_stats.json} \\
 \end{longtable}
 \end{small}
 
@@ -195,8 +198,8 @@ Script & Content of the result file \\
   missing gain, CPU runs alone (\file{summary*.json}, \file{gains*.json}, \file{extra*.json}). \\
 \file{logs\_stats.py} & Greedy accuracy, pass@8, truncated share and accuracy of finished answers,
   Student intervals, sign test, contrast between rewards (\file{logs\_stats\_5.json}). \\
-\file{c7\_stats.py} & The analysis, written in advance, of a GRPO rerun on ten random seeds:
-  no published result. \\
+\file{c7\_stats.py} & The analysis, written in advance, of the GRPO rerun on ten random seeds:
+  contrasts, gains per configuration, diagnostics (\file{c7\_stats.json}). \\
 \end{longtable}
 \end{small}
 

@@ -51,7 +51,8 @@ Path & Content \\
   their training runs (\file{c6\_determinism.py}, \file{e6\_gamma.py}, \file{c2.py}). \\
 \file{sim/llm/} & The GRPO strand: protocol, \file{grpo.py}, launchers, diagnostics
   (\file{diag/}), logs, results, \file{summary.py} and \file{logs\_stats.py}. The GRPO
-  rerun: its launcher \file{c7.sh} and its analysis \file{c7\_stats.py}, written before any run. \\
+  rerun: its launcher \file{c7.sh} and its analysis \file{c7\_stats.py}, written before any run
+  (\file{results/c7\_stats.json}). \\
 \file{src/pineau\_rl/} & The Python package of reusable computations (\cref{sec:paquet}). \\
 \file{tests/} & The unit tests (\cref{sec:tests}). \\
 \file{envs/} & The frozen environments, the platform and the document toolchain
@@ -430,8 +431,9 @@ median wall-clock time of a run and the sum of these times.
 The GRPO runs have very different durations depending on the device. According to the \texttt{wall}
 field of their logs at step 100, a Qwen run took 42 to 52 minutes on GPU and 4.3 to 11.4 hours on
 CPU, a Llama run 69 to 148 minutes on GPU. These spreads also reflect the varying load of the
-machine. From these logs, the GRPO rerun plans about 58 GPU hours for its forty runs, to be
-run on an idle machine.
+machine. The forty runs of the GRPO rerun, all on GPU, took 23 to 104 minutes for Qwen and 39 to
+150 minutes for Llama, evaluations included, about 48 GPU hours in all (\texttt{wall} field of
+\file{sim/llm/logs/c7.out}).
 
 \section{The registers of attempts}
 \label{sec:registres}

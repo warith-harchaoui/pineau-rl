@@ -79,6 +79,8 @@ Ten random seeds are the main, preregistered results; twenty seeds (suffix `_s20
 | r36-accord | fresh readers: agreement of the fresh readings with the original final codes per criterion and year, Wilson, kappa, Fisher 2018 against 2026, direction of disagreements | study/r36_stats.json |
 | grpo-mesures | GRPO five measures per configuration: levels, gain, percentile and Student intervals, seeds up, sign p | sim/llm/results/logs_stats_5.json |
 | grpo-contraste | GRPO true minus coin-flip reward per model and measure: Welch interval, exact permutation p, Holm, established | sim/llm/results/logs_stats_5.json |
+| grpo-c7-mesures | GRPO rerun, ten seeds: six measures per configuration, levels, gain, Student interval, seeds up, Holm sign p, established | sim/llm/results/c7_stats.json |
+| grpo-c7-contraste | GRPO rerun, ten seeds: true minus coin-flip reward per model and measure, Welch interval, exact permutation p, Holm main and co-primary | sim/llm/results/c7_stats.json |
 
 ## Figures (figures/<name>-fr.pdf and -en.pdf)
 

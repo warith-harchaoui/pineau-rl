@@ -41,11 +41,13 @@ standing still, while the agent published with it in 2022 runs. Changing a singl
 factor, is enough to make today's robot run again.
 
 \paragraph{An exploratory strand on language models}
-At a small scale (two models of 0.5 and 1~billion parameters, five random seeds), GRPO
-(\emph{Group Relative Policy Optimization}) brings no
-established gain. The apparent gain of Qwen, the 0.5-billion model, comes from
-shorter answers, cut off less often by the length limit, not from more
-correct ones. This strand shows a measurement trap, without judging GRPO.
+At a small scale (two models of 0.5 and 1~billion parameters, one multiplication task), GRPO
+(\emph{Group Relative Policy Optimization}) does not teach the models to multiply any better. A first
+series with five random seeds concluded nothing: the apparent gain of Qwen, the 0.5-billion model, came
+from shorter answers, cut off less often by the length limit. A rerun with ten random seeds, analysed
+under a plan written in advance, establishes for both models that the true reward beats a coin-flip
+reward. That gap comes from the fall under the coin flip: under the true reward, no accuracy measure
+goes up, and greedy accuracy goes down.
 
 \paragraph{The short version}
 The blog post \href{https://deraison.ai/en/blog/listen-to-joelle-pineau}{\texttt{deraison.ai/en/blog/listen-to-joelle-pineau}}

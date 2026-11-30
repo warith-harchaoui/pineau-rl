@@ -80,14 +80,15 @@ autres programmes sur \task{Hopper}, à dix comme à vingt graines aléatoires. 
 logicielle plus ancienne, avance et atteint un score voisin de celui de nos agents par défaut. La
 recette fonctionnait avec la pile d'origine et a vieilli (\cref{sec:e6}).
 
-\paragraph{Sur les modèles de langue, aucun gain de GRPO n'est établi} Avec cinq graines aléatoires, aucun gain à l'intérieur
-d'une configuration ne peut être établi, puisque le test exact de signe ne descend pas sous 0,0625.
-Un contraste est établi : chez Llama, la vraie récompense fait mieux que la récompense tirée au sort,
-parce que celle-ci détruit le modèle. Sous la vraie récompense, Llama perd en justesse gloutonne et en
-pass@8 dans chacune des cinq graines aléatoires, alors que son pass@1 monte un peu. Chez Qwen, le gain
-de pass@1 s'explique par la fin des réponses coupées : la justesse des réponses finies ne monte pas.
-Qwen a de plus tourné avec une pénalité de répétition que Llama n'avait pas
-(\cref{chap:07-modeles-de-langue}). 
+\paragraph{Sur les modèles de langue, GRPO bat le hasard sans apprendre à multiplier} La relance à dix
+graines aléatoires, analysée selon un plan écrit d'avance, établit pour Qwen comme pour Llama que la vraie
+récompense fait mieux qu'une récompense tirée au sort, de 11 et 24~points de pass@1. La raison compte autant
+que le signe : la récompense tirée au sort détruit le modèle dans les vingt essais, alors que la vraie
+récompense ne fait monter aucune mesure de justesse. Sa justesse gloutonne à 512 jetons baisse même, de 19
+points pour Qwen et de 41 pour Llama. Sous la vraie récompense, la moitié des essais Qwen finissent près de
+zéro, l'autre moitié entre 16~\% et 31~\% de pass@1, selon la seule graine aléatoire. La première série, à cinq
+graines, avait montré que le gain apparent de Qwen tenait à des réponses plus courtes
+(\cref{chap:07-modeles-de-langue}).
 
 \section{Recommandations}
 \label{sec:recommandations}
@@ -206,8 +207,10 @@ d'une courbe empilés, ne mesure pas la variabilité entre entraînements.
   \item \textbf{D'autres familles de tâches} que la locomotion MuJoCo : jeux à images, RL hors
         ligne, robotique réelle. Il reste à vérifier si les conclusions de E2 à E7 s'y
         généralisent.
-  \item \textbf{Le volet GRPO à plus grande échelle.} Si une relance à dix graines aléatoires établissait son contraste, le même protocole sur des modèles de 7 milliards de paramètres rapprocherait le
-        volet de \textcite{shao2025spurious}.
+  \item \textbf{Le volet GRPO à plus grande échelle.} La relance à dix graines aléatoires a établi son
+        contraste. Le même protocole sur des modèles de 7 milliards de paramètres rapprocherait le volet de
+        \textcite{shao2025spurious}, et un terme KL ou un autre taux d'apprentissage diraient si la baisse de
+        la justesse gloutonne tient à nos réglages.
 \end{itemize}
 
 \paragraph{Ce que nous avons corrigé}
@@ -221,8 +224,9 @@ celui d'un test sur les graines aléatoires vaut $\sqrt2/\rho$ pour nos dix épi
 (\cref{sec:b1}). Dans le volet GRPO, le gain de Qwen, net à trois graines aléatoires, ne l'est plus à
 cinq : il tient à la limite de longueur, qui coupait ses réponses. Qwen décodait aussi avec une
 pénalité de répétition que Llama n'avait pas et le pilote qui a fixé la tâche avait lu le jeu de test :
-les chiffres publiés restent les mêmes, la comparaison entre familles mêle la famille et le décodage
-(\cref{chap:07-modeles-de-langue}). Le dépôt garde la trace de chaque correction pour qui voudra
+les chiffres de cette première série restent publiés tels quels, et une relance à dix graines
+aléatoires, sans pénalité de répétition et avec un pilote hors du test, les remplace pour conclure
+(\cref{sec:llm-relance}). Le dépôt garde la trace de chaque correction pour qui voudra
 refaire le travail.
 
 \section{Ouverture}\label{sec:ouverture}

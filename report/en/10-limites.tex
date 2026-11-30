@@ -108,8 +108,8 @@ would have confirmed no criterion and left Q5 \enquote{ambiguous} (\cref{sec:sr-
 The same review found four defects of our own making, which we corrected. The count of E2 counted
 triples instead of pairs that reverse. The factor linking the two $t$ values of B1 was miswritten:
 both versions are published side by side (\cref{sec:e2,sec:b1}). Qwen ran with a repetition penalty
-and the GRPO pilot read the test set: these two defects change how the GRPO strand reads, not its
-figures. A critical review of the public repository also found errors of detail in what our
+and the GRPO pilot read the test set: these two defects change how the first GRPO series reads, not
+its figures, and the rerun with ten random seeds is free of them. A critical review of the public repository also found errors of detail in what our
 protocols said had already been seen, which we corrected with no effect on any verdict. A reader who
 rejects an exploratory analysis can redo every computation without it from the committed files.
 
@@ -124,7 +124,10 @@ Stable-Baselines3 2.9.2, the same version for all runs. These facts favour no pr
 
 \subsection{The GRPO strand}
 
-Three defects of the GRPO strand affect the cause of the measured effects.
+Three defects of the first GRPO series affect the cause of the measured effects. The rerun with ten
+random seeds corrects them: a single device, no repetition penalty, a pilot on problems outside the test
+set (\cref{sec:llm-relance}). It keeps one defect: on the GPU, for two random seeds out of ten, Llama
+started from two different evaluations with the same draws.
 \begin{itemize}
   \item \textbf{The hardware changes with the random seed.} For Qwen, the two true-reward runs that
         show the gain ran on the GPU, the three that do not show it on the CPU. Five runs cannot
@@ -210,7 +213,9 @@ for arm64. Another machine would give other curves for the same random seed
 \subsection{The scale of the GRPO strand}
 
 The GRPO strand is an illustration: two models of 0.5 and 1 billion parameters, one multiplication
-task, 100 steps, groups of 8 answers, answers limited to 160 tokens, no KL term.
+task, 100 steps, groups of 8 answers, answers limited to 160 tokens, no KL term, a learning rate that was not tuned. The fall in greedy
+accuracy under the true reward holds for these settings: we have not checked whether a KL term or
+another rate would avoid it.
 \textcite{shao2025spurious} work on 7-billion-parameter models specialised in mathematics, on
 MATH-500, with far more compute. Our strand neither replicates nor refutes their experiment.
 
@@ -254,9 +259,11 @@ MATH-500, with far more compute. Our strand neither replicates nor refutes their
         Flax's default initialisation (\cref{sec:programmes}). Swapping the option does not close the
         gap in a settled way (\cref{sec:e3-init}): the cause of E3 remains unknown.
   \item \textbf{The pass@1 of the GRPO strand} mixes correctness and concision, since a truncated
-        answer counts as wrong (\cref{sec:llm-coupure}). For Qwen, the pass@1 gain under the true
-        reward is explained entirely by the drop in truncated answers. The accuracy of finished
-        answers does not rise (\cref{tab:grpo-mesures}).
+        answer counts as wrong (\cref{sec:llm-coupure}). In the first series, Qwen's pass@1 gain
+        under the true reward was explained entirely by the drop in truncated answers
+        (\cref{tab:grpo-mesures}). The rerun therefore adds greedy accuracy at 512 tokens, which the
+        limit barely touches. The checker reads the last integer: an answer that repeats the right
+        value without ever finishing counts as right (\cref{sec:llm-relance}).
   \item \textbf{The cost and risk ratings} that tested the cost thesis come from three agentic AI
         models of three different sizes. Their agreement with one another does not guarantee that a
         researcher would rate the same way.
@@ -317,7 +324,8 @@ offer no better guarantee than these rates. The twenty random seeds of the conso
 only 126 distinct resamples, ten with three random seeds. The percentile intervals of the protocol
 are too narrow: on five random seeds, they are only about 60\% as wide as a Student interval. The
 exact sign test never goes below $p = 2/32 = 0.0625$ with five random seeds, so no gain within a
-configuration can be established, even when all five random seeds go the same way. An interval that contains zero says that we cannot conclude. It does not say that
+configuration can be established, even when all five random seeds go the same way. The rerun moves
+to ten random seeds, where the sign test goes down to $2/1{,}024$. An interval that contains zero says that we cannot conclude. It does not say that
 the effect is zero.
 
 \paragraph{The bootstrap intervals} The rliable intervals depend on NumPy's global generator and on

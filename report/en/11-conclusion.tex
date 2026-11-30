@@ -80,13 +80,14 @@ Baselines3 Zoo stay upright on \task{Hopper} without moving forward. The agent t
 published in 2022, with the same settings and an older software stack, moves forward and scores
 close to our default agents. The recipe worked in its original stack and has aged (\cref{sec:e6}).
 
-\paragraph{On language models, no GRPO gain is established} With five random seeds, no gain within a configuration can be
-established, since the exact sign test does not go below 0.0625. One contrast is established: for
-Llama, the true reward does better than the randomly drawn reward, because the latter destroys the
-model. Under the true reward, Llama loses greedy accuracy and pass@8 in each of the five random seeds,
-while its pass@1 rises slightly. For Qwen, the pass@1 gain is explained by the end of truncated
-answers: the accuracy of finished answers does not rise. Qwen also ran with a repetition penalty that
-Llama did not have (\cref{chap:07-modeles-de-langue}). 
+\paragraph{On language models, GRPO beats chance without learning to multiply} The rerun with ten
+random seeds, analysed under a plan written in advance, establishes for Qwen as for Llama that the true
+reward beats a randomly drawn reward, by 11 and 24 points of pass@1. The reason matters as much as the
+sign: the randomly drawn reward destroys the model in all twenty runs, while the true reward raises no
+accuracy measure. Its greedy accuracy at 512 tokens even falls, by 19 points for Qwen and 41 for Llama.
+Under the true reward, half the Qwen runs end close to zero and the other half between 16\% and 31\%
+pass@1, depending only on the random seed. The first series, at five seeds, had shown that Qwen's
+apparent gain came from shorter answers (\cref{chap:07-modeles-de-langue}). 
 
 \section{Recommendations}
 \label{sec:recommandations}
@@ -202,8 +203,10 @@ curve, does not measure the variability between training runs.
         statistics of our experiments with other draws (\cref{sec:reentrainer}).
   \item \textbf{Other families of tasks} than MuJoCo locomotion: image-based games, offline RL, real
         robotics, where the conclusions of E2 to E7 have yet to be tested.
-  \item \textbf{The GRPO strand at a larger scale.} If a rerun with ten random seeds established its contrast, the same protocol on 7-billion-parameter models would bring the strand closer to
-        \textcite{shao2025spurious}.
+  \item \textbf{The GRPO strand at a larger scale.} The rerun with ten random seeds established its
+        contrast. The same protocol on 7-billion-parameter models would bring the strand closer to
+        \textcite{shao2025spurious}, and a KL term or another learning rate would tell whether the fall in
+        greedy accuracy comes from our settings.
 \end{itemize}
 
 \paragraph{What we corrected}
@@ -216,8 +219,9 @@ factor that links the $t$ of Henderson's script to that of a test over random se
 for our ten episodes, not $1/\rho$ (\cref{sec:b1}). In the GRPO strand, the Qwen gain, clear at three
 random seeds, is no longer clear at five: it comes from the length limit, which cut its answers off.
 Qwen also decoded with a repetition penalty that Llama did not have and the pilot that set the task
-had read the test set: the published figures stay the same, while the comparison between families
-mixes the family with the decoding (\cref{chap:07-modeles-de-langue}). The repository keeps a record
+had read the test set: the figures of this first series stay published as they are, and a rerun with
+ten random seeds, without a repetition penalty and with a pilot outside the test set, replaces them
+to conclude (\cref{sec:llm-relance}). The repository keeps a record
 of every correction for anyone who wants to redo the work.
 
 \section{Opening}\label{sec:ouverture}

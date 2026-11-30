@@ -2190,12 +2190,102 @@ def t_grpo_contraste():
                    r"@{}lrrrrl@{}", head, rows, tabcolsep="3.5pt")
 
 
+C7MEAS = {"pass1": ("pass@1 (échantillonné)", "pass@1 (sampled)"),
+          "greedy512": ("glouton, 512 jetons", "greedy, 512 tokens"),
+          "pass8": ("pass@8", "pass@8"), "greedy": ("glouton, 160 jetons", "greedy, 160 tokens"),
+          "truncated": ("part coupée", "cut-off share"),
+          "finished": ("justesse des finies", "finished accuracy")}
+
+
+def c7_levels(tag, rew, meas):
+    """Mean level at step 0 and step 100 over the seeds where the measure exists (sim/llm/results/<tag>/mul2)."""
+    start, end = [], []
+    for path in sorted(glob.glob(str(REPO / f"sim/llm/results/{tag}_c7/mul2/{rew}/seed*.jsonl"))):
+        with open(path) as f:
+            ev = {r["step"]: r for r in map(json.loads, f) if "pass1" in r}
+        if ev[0][meas] is not None and ev[100][meas] is not None:
+            start.append(ev[0][meas])
+            end.append(ev[100][meas])
+    return statistics.mean(start), statistics.mean(end)
+
+
+def t_grpo_c7_mesures():
+    g = J("sim/llm/results/c7_stats.json")["gains"]
+    for lang in LANGS:
+        head = [L(lang, r"Mesure & \makecell[r]{pas 0\\{}(\%)} & \makecell[r]{pas 100\\{}(\%)} & \makecell[r]{gain\\{}(pts)} & IC de Student & \makecell[r]{graines\\{}en hausse} & \makecell[r]{$p$ signe\\{}Holm} & Statut",
+                  r"Measure & \makecell[r]{step 0\\{}(\%)} & \makecell[r]{step 100\\{}(\%)} & \makecell[r]{gain\\{}(pts)} & Student CI & \makecell[r]{seeds\\{}going up} & \makecell[r]{Holm\\{}sign $p$} & Status")]
+        rows = []
+        for m in ("qwen05", "llama1"):
+            for rew in ("true", "random"):
+                rows.append(rf"\multicolumn{{8}}{{@{{}}l}}{{\emph{{{GMOD[m][0 if lang == 'fr' else 1]}, {L(lang, 'vraie récompense' if rew == 'true' else 'récompense à pile ou face', 'true reward' if rew == 'true' else 'coin-flip reward')}}}}}")
+                for meas in C7MEAS:
+                    d = g[f"{m}_c7 {rew} {meas}"]
+                    s0, s1 = c7_levels(m, rew, meas)
+                    est = d["established"]
+                    status = L(lang, "établi", "established") if est else L(lang, "non établi", "not established")
+                    cells = [r"\quad " + C7MEAS[meas][0 if lang == "fr" else 1], pc(s0, lang, 1), pc(s1, lang, 1), gpts(d["mean"], lang),
+                             iv(gpts(d["ci_t"][0], lang), gpts(d["ci_t"][1], lang), lang),
+                             f"{d['positive']}/{len(d['gains'])}", pval(d["p_sign_holm"], lang), status]
+                    rows.append(" & ".join(bold(x, est) for x in cells))
+                if (m, rew) != ("llama1", "random"):
+                    rows.append(r"\addlinespace")
+        cap = L(lang,
+                r"Relance GRPO à dix graines (300 problèmes de test, 8 réponses par problème, pénalité de répétition 1,0) : six mesures par configuration. "
+                r"Niveaux moyens au pas 0 et au pas 100, en pourcentage ; gain moyen par graine en points, intervalle de Student à 95~\% ; graines dont le gain est positif ; $p$ du test exact du signe (1\,024 jeux de signes), corrigé par Holm sur les quatre configurations. "
+                r"Établi : intervalle qui exclut zéro et $p$ corrigé sous 0,05 ; \textbf{en gras}. La justesse des réponses finies manque quand un essai ne finit aucune réponse au pas 100 (un essai Qwen à pile ou face, un essai Llama à vraie récompense). "
+                r"Source : \file{sim/llm/results/c7_stats.json} (\file{sim/llm/c7_stats.py}).",
+                r"GRPO rerun with ten seeds (300 test problems, 8 answers per problem, repetition penalty 1.0): six measures per configuration. "
+                r"Mean levels at step 0 and step 100, in percent; mean gain per seed in points, 95\% Student interval; seeds whose gain is positive; $p$ of the exact sign test (1,024 sign sets), Holm-corrected over the four configurations. "
+                r"Established: interval that excludes zero and corrected $p$ under 0.05; \textbf{in bold}. The accuracy of finished answers is missing when a run finishes no answer at step 100 (one Qwen coin-flip run, one Llama true-reward run). "
+                r"Source: \file{sim/llm/results/c7_stats.json} (\file{sim/llm/c7_stats.py}).")
+        floattable("grpo-c7-mesures", lang, cap, L(lang, "GRPO à dix graines : six mesures par configuration", "GRPO with ten seeds: six measures per configuration"),
+                   r"@{}lrrrrrrl@{}", head, rows, tabcolsep="3.2pt")
+
+
+def t_grpo_c7_contraste():
+    c = J("sim/llm/results/c7_stats.json")["contrasts"]
+    for lang in LANGS:
+        head = [L(lang, r"Mesure & \makecell[r]{vraie $-$\\{}hasard (pts)} & IC de Welch & \makecell[r]{$p$\\{}exact} & \makecell[r]{$p$ Holm\\{}principal} & \makecell[r]{$p$ Holm\\{}coprinc.} & Statut",
+                  r"Measure & \makecell[r]{true $-$\\{}random (pts)} & Welch CI & \makecell[r]{exact\\{}$p$} & \makecell[r]{Holm $p$\\{}main} & \makecell[r]{Holm $p$\\{}co-prim.} & Status")]
+        rows = []
+        for m in ("qwen05", "llama1"):
+            rows.append(rf"\multicolumn{{7}}{{@{{}}l}}{{\emph{{{GMOD[m][0 if lang == 'fr' else 1]}, {L(lang, '10 graines contre 10', '10 seeds against 10')}}}}}")
+            for meas in C7MEAS:
+                d = c[f"{m}_c7 {meas}"]
+                est = d.get("established_main", d.get("established_co"))
+                if "established_main" in d:
+                    status = L(lang, "établi (principal)", "established (main)") if d["established_main"] else L(lang, "non établi", "not established")
+                    if d["established_main"] and not d["established_co"]:
+                        status = L(lang, "principal seul", "main only")
+                elif "established_co" in d:
+                    status = L(lang, "établi", "established") if d["established_co"] else L(lang, "non établi", "not established")
+                else:
+                    status = ""
+                cells = [r"\quad " + C7MEAS[meas][0 if lang == "fr" else 1] + ("$^*$" if "p_holm_main" in d else ""), gpts(d["diff"], lang),
+                         iv(gpts(d["ci_welch"][0], lang), gpts(d["ci_welch"][1], lang), lang), pval(d["p_perm"], lang),
+                         pval(d.get("p_holm_main"), lang), pval(d.get("p_holm_co"), lang), status]
+                rows.append(" & ".join(bold(x, bool(est)) for x in cells))
+            if m == "qwen05":
+                rows.append("MID")
+        cap = L(lang,
+                r"Relance GRPO à dix graines, la comparaison que le protocole demande : gain moyen sous la vraie récompense moins gain moyen sous la récompense à pile ou face, par modèle et par mesure. "
+                r"Intervalle de Welch à 95~\%, $p$ de la permutation exacte des vingt gains entre les deux récompenses (184\,756 partitions). Holm sur les deux modèles pour pass@1 (contraste principal, $^*$), puis sur les six contrastes coprincipaux (pass@1, justesse gloutonne à 512 jetons et pass@8, deux modèles) ; les trois autres mesures sont descriptives. "
+                r"Établi : intervalle qui exclut zéro et $p$ Holm sous 0,05 ; \textbf{en gras}. Les deux contrastes viennent d'abord de la chute sous pile ou face : la vraie récompense ne fait monter aucune mesure de justesse (tableau~\ref{tab:grpo-c7-mesures}). "
+                r"Source : \file{sim/llm/results/c7_stats.json} (\file{sim/llm/c7_stats.py}).",
+                r"GRPO rerun with ten seeds, the comparison the protocol asks for: mean gain under the true reward minus mean gain under the coin-flip reward, per model and per measure. "
+                r"95\% Welch interval, $p$ of the exact permutation of the twenty gains between the two rewards (184,756 splits). Holm over the two models for pass@1 (the main contrast, $^*$), then over the six co-primary contrasts (pass@1, greedy accuracy at 512 tokens and pass@8, two models); the other three measures are descriptive. "
+                r"Established: interval that excludes zero and Holm $p$ under 0.05; \textbf{in bold}. Both contrasts come first from the fall under the coin flip: the true reward raises no accuracy measure (Table~\ref{tab:grpo-c7-mesures}). "
+                r"Source: \file{sim/llm/results/c7_stats.json} (\file{sim/llm/c7_stats.py}).")
+        floattable("grpo-c7-contraste", lang, cap, L(lang, "GRPO à dix graines : vraie récompense contre pile ou face", "GRPO with ten seeds: true reward against coin flip"),
+                   r"@{}lrrrrrl@{}", head, rows, tabcolsep="2.4pt")
+
+
 def main():
     for f in (t_sondage, t_sondage_lrl, t_trajectoire, t_accord, t_robustesse, t_e1, t_b1, t_e2, t_e2_bonferroni, t_e3,
               t_e4, t_e5, t_e6, t_e7, t_dose, t_b3, t_grpo, t_env, t_calcul, t_articles,
               t_e2_strict, t_e1_grille, t_e3_holm, t_e3_init, t_e3_puissance, t_e7_test, t_e5_holdout, t_regle_tranche, t_hyperparametres,
               t_e6_vitesse, t_accord_intervalles, t_difference_detectable, t_regle_origine, t_q5_versions, t_x8,
-              t_r36, t_r36_accord, t_grpo_mesures, t_grpo_contraste):
+              t_r36, t_r36_accord, t_grpo_mesures, t_grpo_contraste, t_grpo_c7_mesures, t_grpo_c7_contraste):
         if len(sys.argv) > 1 and f.__name__[2:].replace("_", "-") not in sys.argv[1:]:
             continue  # tables.py r36 r36-accord: only the tables named
         f()

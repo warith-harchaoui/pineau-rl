@@ -106,6 +106,9 @@ Tableau & Contenu & Fichier source \\
 \Cref{tab:grpo-mesures} & Cinq mesures par configuration, intervalles par percentile et de Student & \file{logs\_stats\_5.json} \\
 \Cref{tab:grpo-contraste} & Vraie récompense contre récompense tirée au sort &
   \file{logs\_stats\_5.json} \\
+\Cref{tab:grpo-c7-mesures} & Relance à dix graines : six mesures par configuration & \file{c7\_stats.json} \\
+\Cref{tab:grpo-c7-contraste} & Relance à dix graines : vraie récompense contre pile ou face &
+  \file{c7\_stats.json} \\
 \end{longtable}
 \end{small}
 
@@ -198,8 +201,8 @@ Script & Contenu du fichier de résultats \\
   gain manquant, essais CPU seuls (\file{summary*.json}, \file{gains*.json}, \file{extra*.json}). \\
 \file{logs\_stats.py} & Justesse gloutonne, pass@8, part coupée et justesse des réponses finies,
   intervalles de Student, test de signe, contraste entre récompenses (\file{logs\_stats\_5.json}). \\
-\file{c7\_stats.py} & L'analyse, écrite d'avance, d'une relance de GRPO à dix graines
-  aléatoires : aucun résultat publié. \\
+\file{c7\_stats.py} & L'analyse, écrite d'avance, de la relance de GRPO à dix graines
+  aléatoires : contrastes, gains par configuration, diagnostics (\file{c7\_stats.json}). \\
 \end{longtable}
 \end{small}
 
