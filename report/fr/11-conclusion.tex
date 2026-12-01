@@ -86,7 +86,11 @@ récompense fait mieux qu'une récompense tirée au sort, de 11 et 24~points de 
 que le signe : la récompense tirée au sort détruit le modèle dans les vingt essais, alors que la vraie
 récompense ne fait monter aucune mesure de justesse. La justesse gloutonne à 512 jetons baisse même sous la
 vraie récompense, de 19 points pour Qwen et de 41 pour Llama. La moitié des essais Qwen à vraie récompense
-finissent près de zéro, l'autre moitié entre 16~\% et 30~\% de pass@1, selon la seule graine aléatoire. La
+finissent près de zéro, l'autre moitié entre 16~\% et 30~\% de pass@1, selon la seule graine aléatoire. Une
+lecture après coup des réponses, hors du plan, suggère pourquoi. Tirées à température 1, les réponses
+directes, sans calcul posé, sont plus souvent justes que les réponses posées, si bien que GRPO apprend à
+répondre directement. La réponse gloutonne, qui posait le calcul, perd alors sa justesse. Les essais Qwen qui
+s'effondrent finissent sans plus aucune réponse juste, donc sans gradient. La
 première série, à cinq graines aléatoires, avait montré que le gain apparent de Qwen venait de réponses plus
 courtes (\cref{chap:07-modeles-de-langue}).
 
@@ -209,8 +213,9 @@ d'une courbe empilés, ne mesure pas la variabilité entre entraînements.
         généralisent.
   \item \textbf{Le volet GRPO à plus grande échelle.} La relance à dix graines aléatoires a établi son
         contraste. Le même protocole sur des modèles de 7 milliards de paramètres rapprocherait le volet de
-        \textcite{shao2025spurious}, et un terme KL ou un autre taux d'apprentissage diraient si la baisse de
-        la justesse gloutonne tient à nos réglages.
+        \textcite{shao2025spurious}, et un terme KL, un autre taux d'apprentissage ou une température d'échantillonnage plus
+        basse diraient si la baisse de la justesse gloutonne tient à nos réglages
+        (\cref{sec:llm-apres-coup}).
 \end{itemize}
 
 \paragraph{Ce que nous avons corrigé}

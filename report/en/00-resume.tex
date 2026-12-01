@@ -47,7 +47,9 @@ series with five random seeds concluded nothing: the apparent gain of Qwen, the 
 from shorter answers, cut off less often by the length limit. A rerun with ten random seeds, analysed
 under a plan written in advance, establishes for both models that the true reward beats a coin-flip
 reward. That gap comes from the fall under the coin flip. Under the true reward, no accuracy measure
-goes up and greedy accuracy at 512 tokens goes down.
+goes up and greedy accuracy at 512 tokens goes down. An after-the-fact reading of the answers, outside the plan, suggests why:
+GRPO learns to give the product without working the calculation out, which pays when answers are sampled at
+random but costs the greedy answer dearly.
 
 \paragraph{The short version}
 The blog post \href{https://deraison.ai/en/blog/listen-to-joelle-pineau}{\texttt{deraison.ai/en/blog/listen-to-joelle-pineau}}

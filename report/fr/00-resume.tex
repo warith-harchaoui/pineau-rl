@@ -50,7 +50,9 @@ série à cinq graines aléatoires ne concluait rien : le gain apparent de Qwen,
 venait de réponses plus courtes, moins souvent coupées par la limite de longueur. Une relance à dix graines
 aléatoires, analysée selon un plan écrit d'avance, établit pour les deux modèles que la vraie récompense fait
 mieux qu'une récompense tirée à pile ou face. Cet écart vient de la chute sous pile ou face. Sous la vraie
-récompense, aucune mesure de justesse ne monte et la justesse gloutonne à 512 jetons baisse.
+récompense, aucune mesure de justesse ne monte et la justesse gloutonne à 512 jetons baisse. Une lecture
+des réponses, faite après coup et hors du plan, suggère pourquoi : GRPO apprend à donner le produit sans poser le calcul, ce qui
+paie quand on tire les réponses au hasard, mais coûte cher à la réponse gloutonne.
 
 \paragraph{La version courte}
 Le billet de blog \href{https://deraison.ai/blog/ecouter-joelle-pineau}{\texttt{deraison.ai/blog/ecouter-joelle-pineau}}

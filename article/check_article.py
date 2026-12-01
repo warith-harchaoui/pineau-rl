@@ -441,6 +441,20 @@ qe = sorted(e[1]["pass1"] for e in c7ev("qwen05", "true"))
 assert qe[4] < 0.005 < 0.15 < qe[5]
 claim("GRPO c7 Qwen two groups", *both(lambda l: (f"cinq essais Qwen finissent entre {pct(hu(qe[5], 2), l)} et {pct(hu(qe[9], 2), l)} de réussite, les cinq autres à {pct(hu(qe[4], 3), l, 1)} au plus" if l == "fr" else
                                                   f"five Qwen runs end between {pct(hu(qe[5], 2), l)} and {pct(hu(qe[9], 2), l)} success, the other five at {pct(hu(qe[4], 3), l, 1)} at most")))
+# After-the-fact reading of the rerun (LLM_PROTOCOL deviation 27: sim/llm/results/c7_explore.json)
+CX = J("sim/llm/results/c7_explore.json")
+lx = CX["llama1_c7"]["true"]["summary"]
+assert lx["paired_gap_step0"]["seeds_positive"] == 10 and CX["qwen05_c7"]["true"]["summary"]["paired_gap_step0"]["seeds_positive"] == 10
+claim("GRPO c7 explore Llama start", *both(lambda l: (f"juste {hu(lx['step0']['greedy512'] * 100)} fois sur 100" if l == "fr" else f"right {hu(lx['step0']['greedy512'] * 100)} times out of 100")))
+claim("GRPO c7 explore Llama sampled", *both(lambda l: (f"ne l'est que {hu(lx['step0']['pass1'] * 100)} fois sur 100" if l == "fr" else f"right only {hu(lx['step0']['pass1'] * 100)} times out of 100")))
+claim("GRPO c7 explore paired gap", *both(lambda l: (f"est juste {hu(lx['paired_gap_step0']['mean'] * 100)} points plus souvent" if l == "fr" else f"is right {hu(lx['paired_gap_step0']['mean'] * 100)} points more often")))
+claim("GRPO c7 explore direct share", *both(lambda l: ("passe de {} à {} des réponses tirées" if l == "fr" else "goes from {} to {} of sampled answers").format(
+    pct(hu(lx["step0"]["direct_samples"], 2), l), pct(hu(lx["step100"]["direct_samples"], 2), l))))
+claim("GRPO c7 explore mental", *both(lambda l: (f"calcul de tête du modèle : {pct(hu(lvl('llama1', 'greedy512', 1), 2), l)} de réponses justes" if l == "fr" else
+                                              f"the model's mental arithmetic: {pct(hu(lvl('llama1', 'greedy512', 1), 2), l)} right")))
+stuck = sorted(r["training"]["stuck_from"] for r in CX["qwen05_c7"]["true"]["runs"] if r["training"]["stuck_from"] is not None)
+assert len(stuck) == 3
+claim("GRPO c7 explore stuck", *both(lambda l: ("à partir du {}e, du {}e ou du {}e pas" if l == "fr" else "from step {}, {} or {} on").format(*stuck)))
 claim("GRPO base model cut, prose 2", f"{cutn} sont coupées sans obtenir de résultat", f"{cutn} answers out of {tot}")
 
 

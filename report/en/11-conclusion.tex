@@ -86,7 +86,11 @@ reward beats a coin-flip reward, by 11 and 24 points of pass@1. The reason matte
 sign: the coin-flip reward destroys the model in all twenty runs, while the true reward raises no
 accuracy measure. Greedy accuracy at 512 tokens even falls under the true reward, by 19 points for Qwen and
 41 for Llama. Half the Qwen runs under the true reward end close to zero and the other half between 16\%
-and 30\% pass@1, depending only on the random seed. The first series, with five random seeds, had shown
+and 30\% pass@1, depending only on the random seed. An
+after-the-fact reading of the answers, outside the plan, suggests why. Sampled at temperature 1, direct
+answers, with no worked calculation, are more often right than worked ones, so GRPO learns to answer
+directly. The greedy answer, which used to work the calculation out, then loses its accuracy. The Qwen runs
+that collapse end with no right answer left, hence with no gradient. The first series, with five random seeds, had shown
 that Qwen's apparent gain came from shorter answers (\cref{chap:07-modeles-de-langue}).
 
 \section{Recommendations}
@@ -205,8 +209,8 @@ curve, does not measure the variability between training runs.
         robotics, where the conclusions of E2 to E7 have yet to be tested.
   \item \textbf{The GRPO strand at a larger scale.} The rerun with ten random seeds established its
         contrast. The same protocol on 7-billion-parameter models would bring the strand closer to
-        \textcite{shao2025spurious}, and a KL term or another learning rate would tell whether the fall in
-        greedy accuracy comes from our settings.
+        \textcite{shao2025spurious}, and a KL term, another learning rate or a lower sampling temperature would
+        tell whether the fall in greedy accuracy comes from our settings (\cref{sec:llm-apres-coup}).
 \end{itemize}
 
 \paragraph{What we corrected}

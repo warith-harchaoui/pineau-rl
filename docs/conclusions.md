@@ -987,6 +987,17 @@ points pour Qwen, −1 pour Llama) et la justesse gloutonne à 512 jetons baisse
 Qwen et de 70 % à 29 % pour Llama, deux baisses établies. GRPO n'apprend pas à ces petits modèles à
 mieux multiplier. Données : `sim/llm/results/c7_stats.json`.
 
+**Pourquoi la justesse gloutonne baisse, lu après coup.** L'écart 27 du protocole, écrit après les
+résultats, relit les réponses gardées ; ses chiffres sont descriptifs, sans test. La récompense note des
+réponses tirées à température 1. Au pas 0, sur un même problème, une réponse tirée qui donne le produit
+sans poser le calcul est juste 20 points plus souvent qu'une réponse qui le pose chez Llama, 27 points
+chez Qwen, en moyenne, et dans le même sens pour chacune des dix graines aléatoires. GRPO pousse donc vers la réponse directe : de 13 % à 90 % des
+réponses tirées chez Llama. La réponse gloutonne de Llama posait le calcul (69,9 % de justesse) ; devenue
+directe, elle ne vaut plus que le calcul de tête du modèle (28,9 %). Les deux groupes de Qwen ne diffèrent
+pas au départ : pour les graines 4, 9 et 5, plus aucune réponse d'entraînement n'est juste à partir des
+pas 67, 71 et 80, et sans réponse juste, GRPO n'a plus de gradient. Données :
+`sim/llm/results/c7_explore.json`.
+
 # Les remèdes : liste de contrôle et défi de reproduction
 
 **La liste de contrôle.** Pineau ne s'arrêtait pas au constat. Elle proposait une liste de contrôle

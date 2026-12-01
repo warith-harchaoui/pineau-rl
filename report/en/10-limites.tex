@@ -214,8 +214,9 @@ for arm64. Another machine would give other curves for the same random seed
 
 The GRPO strand is an illustration: two models of 0.5 and 1 billion parameters, one multiplication
 task, 100 steps, groups of 8 answers, answers limited to 160 tokens, no KL term, a learning rate that was not tuned. The fall in greedy
-accuracy under the true reward holds for these settings: we have not checked whether a KL term or
-another rate would avoid it.
+accuracy under the true reward holds for these settings: we have not checked whether a KL term, another
+rate or a lower sampling temperature would avoid it. Its explanation by sampling at temperature 1
+(\cref{sec:llm-apres-coup}) is an after-the-fact reading that no run has put to the test.
 \textcite{shao2025spurious} work on 7-billion-parameter models specialised in mathematics, on
 MATH-500, with far more compute. Our strand neither replicates nor refutes their experiment.
 

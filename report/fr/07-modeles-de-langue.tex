@@ -559,8 +559,8 @@ La vraie récompense ne progresse pas.
 La règle de lecture fixée d'avance s'applique donc ainsi. Pour les deux modèles, la vraie récompense fait
 mieux que le hasard, parce que le hasard détruit le modèle. GRPO n'améliore pas l'arithmétique de ces
 modèles dans ces conditions, puisque le gain de justesse gloutonne à 512 jetons est établi, mais négatif.
-Nous n'avons pas cherché la cause de cette baisse : le plan ne prévoyait ni terme KL, ni autre taux
-d'apprentissage, ni d'autre longueur d'entraînement que 160 jetons.
+Le plan ne prévoyait ni terme KL, ni autre taux d'apprentissage, ni d'autre longueur d'entraînement que
+160 jetons. La \cref{sec:llm-apres-coup} propose une lecture après coup de cette baisse.
 
 \gentable{grpo-c7-mesures}
 
@@ -568,7 +568,7 @@ d'apprentissage, ni d'autre longueur d'entraînement que 160 jetons.
 groupes. Cinq graines aléatoires (0, 1, 3, 7 et 8) finissent entre 16~\% et 30~\% de pass@1. Les cinq
 autres (2, 4, 5, 6 et 9) finissent à 0,4~\% ou moins, aussi bas que sous la récompense tirée au sort. Seule
 la graine aléatoire change d'un groupe à l'autre. C'est la faille F11 de 2018, même code, autre graine
-aléatoire, avec dix graines au lieu de cinq.
+aléatoire, avec dix graines au lieu de cinq. La \cref{sec:llm-apres-coup} montre où les deux groupes se séparent.
 
 \paragraph{La longueur, encore} Sous la vraie récompense, Qwen raccourcit ses réponses : 139 jetons en
 moyenne au départ, 64 au pas 100, et la part de réponses coupées tombe de 66~\% à 11~\%. Cette fois, la
@@ -584,6 +584,52 @@ dernier nombre ne voit pas qu'un modèle a cessé de terminer ses réponses.
 réponses reçoivent huit fois la même récompense selon l'essai Qwen, de 62~\% à 73~\% selon l'essai Llama :
 ces groupes n'apportent aucun gradient. Sous la récompense tirée au sort, la pièce donne presque toujours des
 récompenses mêlées : 1,25~\% de groupes sans gradient au plus.
+
+\subsection{Ce que montrent les réponses, après coup}
+\label{sec:llm-apres-coup}
+
+Jusqu'ici, les résultats suivent le plan écrit d'avance. Ceux de cette section n'en font pas partie. Nous les
+avons cherchés après avoir vu les résultats, dans les réponses gardées aux pas 0 et 100 et dans les journaux
+de chaque pas (écart 27 du protocole, script \texttt{c7\_explore.py}). Ils sont descriptifs. Aucun test ne
+les appuie et rien n'y est dit établi. Nous appelons \emph{directe} une réponse qui n'écrit aucun nombre d'au
+moins deux chiffres en dehors des deux facteurs et du résultat final : ni produit partiel, ni somme
+intermédiaire. Nous avons choisi cette définition après avoir lu des réponses.
+
+\paragraph{Pourquoi la justesse gloutonne baisse} Au départ, la réponse gloutonne est juste bien plus souvent
+que la réponse tirée au hasard : 69,9~\% de justesse gloutonne contre 25,4~\% de pass@1 pour Llama, 31,7~\%
+contre 15,9~\% pour Qwen. Au pas 100, sous la vraie récompense, l'écart a presque disparu, 28,9~\% contre
+24,2~\% pour Llama, 12,5~\% contre 11,5~\% pour Qwen. Le pass@1 a peu bougé. La réponse gloutonne est descendue
+au niveau du pass@1. Notre lecture part de la façon dont la récompense est calculée. La récompense note des
+réponses tirées à température 1. À cette température, répondre directement paie mieux que poser le calcul. Au
+pas 0, sur un même problème, une réponse tirée directe est juste 20~points plus souvent qu'une réponse tirée
+qui pose le calcul chez Llama et 27~points plus souvent chez Qwen, en moyenne sur les dix graines aléatoires
+et dans le même sens pour chacune d'elles. Un calcul posé et tiré au hasard a plus d'occasions de dérailler.
+Chez Qwen, il est en outre souvent coupé à 160 jetons. GRPO pousse donc le modèle vers la réponse directe.
+Parmi les réponses tirées, la part de réponses directes passe de 13~\% à 90~\% pour Llama et de 22~\% à 72~\%
+pour Qwen. Les huit réponses tirées pour un même problème s'accordent aussi bien plus souvent sur leur
+résultat. La réponse gloutonne de Llama, elle, posait le calcul dans la plupart des cas et réussissait
+67,6~\% de ces réponses posées. Au pas 100, la réponse gloutonne est directe dans 97~\% des cas et ne vaut plus
+que le calcul de tête du modèle : 29,7~\% de réponses justes. GRPO a donc retenu la réponse directe, la
+stratégie qui réussit le mieux quand on tire au hasard. Le calcul posé, qui faisait la justesse de la réponse
+gloutonne, s'est perdu en chemin. Une température plus basse ou un plafond plus long à l'entraînement
+changeraient peut-être cette dérive. Nous ne les avons pas essayés.
+
+\paragraph{Où les deux groupes de Qwen se séparent} Au départ, les deux groupes se ressemblent : même modèle,
+mêmes mesures au pas 0, part comparable de réponses justes à l'entraînement sur les dix premiers pas (de
+35~\% à 61~\% selon la graine aléatoire dans le groupe qui s'effondre, de 28~\% à 50~\% dans le groupe qui
+tient). La part de réponses directes ne les sépare pas non plus. Au pas 100, trois essais du groupe qui tient
+(graines aléatoires 0, 1 et 7) répondent presque toujours directement, avec une justesse gloutonne de 18~\% à
+32~\%. Les deux autres (graines aléatoires 3 et 8) posent encore le calcul. La séparation vient tard. Pour les
+graines aléatoires 4, 9 et 5, à partir des pas 67, 71 et 80 respectivement et jusqu'au pas 100, aucune
+réponse tirée à l'entraînement n'est juste. Les quatre groupes de huit réponses de chaque pas reçoivent huit
+fois zéro. L'avantage est alors nul partout, si bien que GRPO n'a plus aucun gradient pour sortir de cet
+état. Les graines aléatoires 2 et 6 chutent dans les dix derniers pas, la première en tournant en boucle
+jusqu'au plafond, la seconde en écrivant des produits faux comme \enquote{$33 \times 50 = 157500$}. Au
+pas 100, les réponses du groupe qui s'effondre sont presque toutes fausses. Elles sont aussi presque toutes
+directes, sauf celles de la graine aléatoire 2, qui tournent en boucle. La dérive vers la réponse directe se
+voit dans les deux groupes. Cette dérive s'arrête à une forme qui calcule encore un peu ou à une forme qui ne
+calcule plus du tout, selon la seule graine aléatoire. Une fois que plus aucune réponse n'est juste, la
+récompense ne corrige plus rien. Sans terme KL, rien ne ramène le modèle vers son point de départ.
 
 \section{Ce que ce volet établit et ce qu'il n'établit pas}
 \label{sec:llm-portee}
@@ -604,7 +650,9 @@ la distribution échantillonnée. Les deux séries montrent aussi la faille F11 
 même configuration finit, selon la seule graine aléatoire, à un niveau correct ou à presque zéro.
 
 Ce volet n'établit ni l'effet de GRPO à l'échelle des articles, ni l'absence de l'effet de
-\textcite{shao2025spurious} sur des modèles plus grands ou spécialisés en mathématiques. Il ne dit pas
-pourquoi la vraie récompense dégrade la justesse gloutonne : un terme KL, un autre taux d'apprentissage ou des
-réponses plus longues à l'entraînement pourraient changer ce résultat, ce que nous n'avons pas vérifié. Ces
-limites sont reprises au \cref{chap:10-limites}.
+\textcite{shao2025spurious} sur des modèles plus grands ou spécialisés en mathématiques. Il n'établit pas non
+plus pourquoi la vraie récompense dégrade la justesse gloutonne. La lecture après coup de la
+\cref{sec:llm-apres-coup} propose une explication, l'échantillonnage à température 1, qui récompense la
+réponse directe. Aucun essai n'a mis cette explication à l'épreuve. Un terme KL, un autre taux
+d'apprentissage ou des réponses plus longues à l'entraînement changeraient peut-être cette baisse. Nous ne
+les avons pas essayés non plus. Ces limites sont reprises au \cref{chap:10-limites}.

@@ -224,7 +224,9 @@ macOS et pour arm64. Une autre machine donnerait d'autres courbes pour la même 
 Le volet GRPO est une illustration : deux modèles de 0,5 et 1 milliard de paramètres, une tâche de
 multiplication, 100 pas, des groupes de 8 réponses, des réponses limitées à 160 jetons, aucun terme
 KL, un taux d'apprentissage non réglé. La baisse de la justesse gloutonne sous la vraie récompense
-vaut pour ces réglages : nous n'avons pas vérifié si un terme KL ou un autre taux l'éviterait.
+vaut pour ces réglages : nous n'avons pas vérifié si un terme KL, un autre taux ou une température
+d'échantillonnage plus basse l'éviterait. Son explication par l'échantillonnage à température 1
+(\cref{sec:llm-apres-coup}) est une lecture après coup, qu'aucun essai n'a mise à l'épreuve.
 \textcite{shao2025spurious} travaillent sur des modèles de 7 milliards de paramètres spécialisés
 en mathématiques, sur MATH-500, avec bien plus de calcul. Notre volet ne réplique pas leur
 expérience et ne la réfute pas.

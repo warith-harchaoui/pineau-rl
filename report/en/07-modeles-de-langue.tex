@@ -540,16 +540,16 @@ back. The true reward does not progress.
 \end{itemize}
 The reading rule fixed in advance therefore applies as follows. For both models, the true reward beats
 chance, because chance destroys the model. GRPO does not improve these models' arithmetic under these
-conditions, since the greedy-accuracy gain at 512 tokens is established, but negative. We did not look for
-the cause of this fall: the plan provided for no KL term, no other learning rate and no training length
-other than 160 tokens.
+conditions, since the greedy-accuracy gain at 512 tokens is established, but negative. The plan provided for
+no KL term, no other learning rate and no training length other than 160 tokens. \Cref{sec:llm-apres-coup}
+offers an after-the-fact reading of this fall.
 
 \gentable{grpo-c7-mesures}
 
 \paragraph{Same program, two fates} Under the true reward, the Qwen runs split into two groups. Five random
 seeds (0, 1, 3, 7 and 8) end between 16\% and 30\% pass@1. The other five (2, 4, 5, 6 and 9) end at 0.4\% or
 less, as low as under the coin-flip reward. Only the random seed changes from one group to the other. This is
-flaw F11 of 2018, same code, another random seed, with ten seeds instead of five.
+flaw F11 of 2018, same code, another random seed, with ten seeds instead of five. \Cref{sec:llm-apres-coup} shows where the two groups part.
 
 \paragraph{Length, again} Under the true reward, Qwen shortens its answers: 139 tokens on average at the
 start, 64 at step 100, and the share of cut-off answers falls from 66\% to 11\%. This time, brevity is not
@@ -565,6 +565,50 @@ finishing its answers.
 receive the same reward eight times, depending on the Qwen run, 62\% to 73\% depending on the Llama run:
 these groups bring no gradient. Under the coin-flip reward, the coin almost always gives mixed rewards: at
 most 1.25\% of groups without a gradient.
+
+\subsection{What the answers show, after the fact}
+\label{sec:llm-apres-coup}
+
+Up to this point, the results follow the plan written in advance. Those in this section are not part of it.
+We looked for them after seeing the results, in the answers kept at steps 0 and 100 and in the logs of every
+step (deviation 27 of the protocol, script \texttt{c7\_explore.py}). They are descriptive. No test backs them
+and nothing here is called established. We call an answer \emph{direct} when it writes no number of two
+digits or more besides the two factors and the final result: no partial product, no intermediate sum. We
+chose this definition after reading answers.
+
+\paragraph{Why greedy accuracy falls} At the start, the greedy answer is right far more often than the
+sampled one: 69.9\% greedy accuracy against 25.4\% pass@1 for Llama, 31.7\% against 15.9\% for Qwen. At
+step 100, under the true reward, the gap has almost vanished, 28.9\% against 24.2\% for Llama, 12.5\% against
+11.5\% for Qwen. Pass@1 has barely moved. The greedy answer has come down to the level of pass@1. Our reading
+starts from how the reward is computed. The reward scores answers sampled at temperature 1. At that
+temperature, answering directly pays better than working the calculation out. At step 0, on the same
+problem, a sampled direct answer is right 20 points more often than a sampled worked one for Llama and
+27 points more often for Qwen, on average over the ten random seeds and in the same direction for each of
+them. A worked calculation sampled at random has more chances to go off the rails. For Qwen, it is also
+often cut off at 160 tokens. GRPO therefore pushes the model towards the direct answer. Among sampled
+answers, the share of direct answers goes from 13\% to 90\% for Llama and from 22\% to 72\% for Qwen. The
+eight answers sampled for the same problem also agree far more often on their result. Llama's greedy answer,
+for its part, worked the calculation out in most cases and got 67.6\% of those worked answers right. At
+step 100, the greedy answer is direct in 97\% of cases and is worth no more than the model's mental
+arithmetic: 29.7\% right. GRPO has thus kept the direct answer, the strategy that succeeds best when sampling
+at random. The worked calculation, which made the greedy answer accurate, was lost along the way. A lower
+temperature or a longer cap in training might change this drift. We have not tried them.
+
+\paragraph{Where the two Qwen groups part} At the start, the two groups look alike: same model, same measures
+at step 0, a comparable share of right answers in training over the first ten steps (35\% to 61\% depending
+on the random seed in the group that collapses, 28\% to 50\% in the group that holds). The share of direct
+answers does not separate them either. At step 100, three runs of the group that holds (random seeds 0, 1
+and 7) almost always answer directly, with a greedy accuracy of 18\% to 32\%. The other two (random seeds 3
+and 8) still work the calculation out. The split comes late. For random seeds 4, 9 and 5, from steps 67, 71
+and 80 respectively up to step 100, no answer sampled in training is right. The four groups of eight answers
+at each step receive zero eight times. The advantage is then zero everywhere, so GRPO has no gradient left to
+get out of this state. Random seeds 2 and 6 fall in the last ten steps, the first by looping up to the cap,
+the second by writing wrong products such as \enquote{$33 \times 50 = 157500$}. At step 100, the answers of
+the group that collapses are almost all wrong. They are also almost all direct, except those of random
+seed 2, which loop. The drift towards the direct answer shows in both groups. This drift stops at a form that
+still computes a little or at one that no longer computes at all, depending on the random seed alone. Once
+no answer is right any more, the reward corrects nothing. Without a KL term, nothing pulls the model back
+towards its starting point.
 
 \section{What this strand establishes and what it does not}
 \label{sec:llm-portee}
@@ -584,6 +628,8 @@ Both series also show flaw F11: under the true reward, the same configuration en
 random seed, at a decent level or close to zero.
 
 This strand establishes neither the effect of GRPO at the scale of the papers nor the absence of the effect
-of \textcite{shao2025spurious} on larger or mathematics-specialised models. It does not say why the true
-reward degrades greedy accuracy: a KL term, another learning rate or longer answers in training could change
-this result, which we have not checked. These limitations are taken up in \cref{chap:10-limites}.
+of \textcite{shao2025spurious} on larger or mathematics-specialised models. Nor does it establish why the true
+reward degrades greedy accuracy. The after-the-fact reading of \cref{sec:llm-apres-coup} offers an
+explanation, sampling at temperature 1, which rewards the direct answer. No run has put that explanation to
+the test. A KL term, another learning rate or longer answers in training might change this fall. We have not
+tried them either. These limitations are taken up in \cref{chap:10-limites}.

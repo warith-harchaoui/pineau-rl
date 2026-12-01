@@ -927,6 +927,16 @@ reward, pass@1 does not go up (−4 points for Qwen, −1 for Llama) and greedy 
 goes down, from 32% to 13% for Qwen and from 70% to 29% for Llama, two established falls. GRPO does
 not teach these small models to multiply any better. Data: `sim/llm/results/c7_stats.json`.
 
+**Why greedy accuracy falls, read after the fact.** Deviation 27 of the protocol, written after the
+results, rereads the kept answers; its numbers are descriptive, with no test. The reward scores answers
+sampled at temperature 1. At step 0, on the same problem, a sampled answer that gives the product without
+working it out is right 20 points more often than a worked one for Llama, 27 points for Qwen, on average,
+and in the same direction for each of the ten random seeds. GRPO therefore pushes towards the direct answer: from 13% to 90% of sampled answers for
+Llama. Llama's greedy answer used to work the calculation out (69.9% accuracy); once direct, it is worth no
+more than the model's mental arithmetic (28.9%). The two Qwen groups do not differ at the start: for seeds
+4, 9 and 5, no training answer is right any more from steps 67, 71 and 80 on, and with no right answer,
+GRPO has no gradient left. Data: `sim/llm/results/c7_explore.json`.
+
 # The remedies: a checklist and a reproducibility challenge
 
 **The checklist.** Pineau went beyond the diagnosis. She proposed a reproducibility checklist (pages
