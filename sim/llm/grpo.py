@@ -9,6 +9,12 @@ from both test and training (--pilot reads it); an evaluation on all 300 test pr
 completions in seed<SEED>.items.jsonl.gz; a training line every step (gradient norms of both passes, groups with zero
 advantage); the device and versions in a first line; the gradient mask keeps the first stop token, and every stop id of
 the model's generation_config counts as an end (deviation 18 (d)).
+--c7 with TEMP or CAP (LLM_PROTOCOL.md, deviation 28; both default to the c7 values 1.0 and 160, which leave every
+computation unchanged): TEMP is the sampling temperature in training, and the training log-probabilities divide the
+logits by it, so the scored policy is the one that drew the answers; CAP is the token cap of the training answers. When
+either differs from its default, each evaluation also draws 8 answers under the training conditions (samples_train).
+--pilot-temp (deviation 28, step 1): no training; 8 answers per pilot problem (ALL[300:450]) at every condition of
+PILOT_TEMP, written to results/<TAG>/pilot_temp.items.jsonl.gz.
 """
 import gzip, json, math, os, random, re, sys, time
 import torch
@@ -17,6 +23,11 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 MODEL, TAG, TASK, REWARD, SEED, STEPS, LR = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]), int(sys.argv[6]), float(sys.argv[7])
 PILOT = "--pilot" in sys.argv  # no training: base-model accuracy (on TEST without --c7: deviation 18 (b))
 C7 = "--c7" in sys.argv  # deviation 20
+PILOT_TEMP = "--pilot-temp" in sys.argv  # deviation 28, step 1
+TEMP = float(os.environ.get("TEMP", 1.0))  # deviation 28: sampling temperature in training
+CAP = int(os.environ.get("CAP", 160))  # deviation 28: token cap of the training answers
+TRAIN_COND = TEMP != 1.0 or CAP != 160  # deviation 28: evaluate the training conditions too
+assert C7 or not (TRAIN_COND or PILOT_TEMP), "TEMP, CAP and --pilot-temp need --c7"
 B, G, MAX_NEW, CLIP, EPOCHS = 4, 8, 160, 0.2, 2
 EVAL_EVERY = int(os.environ.get("EVAL_EVERY", 100 if C7 else 50))
 MAX_NEW_LONG = 512  # --c7: the greedy answer with a budget the cap of 160 does not bind (length-independent measure)
@@ -75,11 +86,11 @@ retries = {"generate": 0, "update": 0}
 
 
 @torch.no_grad()
-def generate(qs, n, sample, max_new=MAX_NEW):
+def generate(qs, n, sample, max_new=MAX_NEW, temp=1.0):
     enc = tok([prompt(q) for q in qs], return_tensors="pt", padding=True).to(device)
     for attempt in range(RETRIES):
         try:
-            out = model.generate(**enc, max_new_tokens=max_new, do_sample=sample, temperature=1.0 if sample else None,
+            out = model.generate(**enc, max_new_tokens=max_new, do_sample=sample, temperature=temp if sample else None,
                                  top_p=None, top_k=None, num_return_sequences=n, pad_token_id=tok.pad_token_id, **GEN_EXTRA)
             out.tolist()  # forces the GPU work to finish here, so that an aborted command buffer raises now
             return enc["input_ids"].shape[1], out
@@ -119,11 +130,14 @@ def evaluate_c7(problems, step):
             res.append(rows)
         return res
 
-    for key, n, sample, max_new, size in (("greedy", 1, False, MAX_NEW, 32), ("greedy512", 1, False, MAX_NEW_LONG, 32),
-                                          ("samples", 8, True, MAX_NEW, 10)):
+    kinds = [("greedy", 1, False, MAX_NEW, 32, 1.0), ("greedy512", 1, False, MAX_NEW_LONG, 32, 1.0),
+             ("samples", 8, True, MAX_NEW, 10, 1.0)]
+    if TRAIN_COND:  # deviation 28: the answers as the training reward sees them
+        kinds.append(("samples_train", 8, True, CAP, 10, TEMP))
+    for key, n, sample, max_new, size, temp in kinds:
         for i in range(0, len(problems), size):
             chunk = problems[i:i + size]
-            plen, out = generate([q for q, _ in chunk], n, sample, max_new)
+            plen, out = generate([q for q, _ in chunk], n, sample, max_new, temp)
             for j, rows in enumerate(verdicts(out, plen, chunk, n)):
                 items[i + j][key] = rows if sample else rows[0]
     if device == "mps":
@@ -141,6 +155,10 @@ def evaluate_c7(problems, step):
                    finished=sum(r["ok"] for r in fin) / len(fin) if fin else None,
                    cut_right=sum(r["ok"] for r in smp if r["cut"]),  # checks deviation 5's "a cut-off answer is never right"
                    mean_len=sum(r["n"] for r in smp) / len(smp), n_items=len(items))
+    if TRAIN_COND:
+        tr = [r for it in items for r in it["samples_train"]]
+        summary.update(pass1_train=sum(r["ok"] for r in tr) / len(tr), truncated_train=sum(r["cut"] for r in tr) / len(tr),
+                       mean_len_train=sum(r["n"] for r in tr) / len(tr))
     return summary, items
 
 
@@ -167,6 +185,8 @@ def token_logps(seqs, plen):
     """Log-probability of every completion token, with a mask that stops after the first EOS."""
     attn = (seqs != tok.pad_token_id).long()
     logits = model(input_ids=seqs, attention_mask=attn).logits[:, plen - 1:-1]
+    if TEMP != 1.0:  # deviation 28: the policy that drew the answers (at TEMP = 1 the computation is unchanged)
+        logits = logits / TEMP
     target = seqs[:, plen:]
     lp = torch.log_softmax(logits, -1).gather(2, target.unsqueeze(-1)).squeeze(-1)
     mask = token_mask(target) if C7 else (target != tok.pad_token_id).float()
@@ -179,6 +199,31 @@ def token_mask(target):
     before = torch.cumsum(stop, 1) - stop  # stop tokens strictly before each position
     return (before == 0).float()
 
+
+if PILOT_TEMP:  # deviation 28, step 1: base model, held-out pilot split, 8 answers per problem per condition
+    conds = [tuple(c.split(":")) for c in os.environ.get("PILOT_COND", "1.0:160 0.7:160 0.5:160 0.3:160 1.0:320").split()]
+    model.eval()
+    torch.manual_seed(2_000_003)
+    pilot = PILOT_SET[:EVAL_N]  # all 150 (EVAL_N is smaller only for a smoke test)
+    items = [dict(i=i) for i in range(len(pilot))]
+    for t, cap in conds:
+        key = f"T{t}_cap{cap}"
+        for i in range(0, len(pilot), 10):
+            chunk = pilot[i:i + 10]
+            plen, out = generate([q for q, _ in chunk], 8, True, int(cap), float(t))
+            for j, (_, a) in enumerate(chunk):
+                rows = []
+                for s_ in out[j * 8:(j + 1) * 8]:
+                    e = ended(s_, plen)
+                    text = tok.decode(s_[plen:], skip_special_tokens=True)
+                    rows.append(dict(ok=correct(text, a), n=(e + 1) if e is not None else len(s_) - plen, cut=e is None, text=text))
+                items[i + j][key] = rows
+        print(f"{key} done", file=sys.stderr, flush=True)
+    os.makedirs(f"results/{TAG}", exist_ok=True)
+    with gzip.open(f"results/{TAG}/pilot_temp.items.jsonl.gz", "wt") as f:
+        f.write("\n".join(json.dumps(it) for it in items) + "\n")
+    print(json.dumps(dict(model=TAG, split="ALL[300:450]", device=device, conditions=[f"T{t}_cap{c}" for t, c in conds], done=True)))
+    sys.exit(0)
 
 if PILOT:
     if C7:
@@ -199,7 +244,7 @@ if C7:
     item_log = gzip.open(out_path.replace(".jsonl", ".items.jsonl.gz"), "wt")
     log.write(json.dumps(dict(step=-1, device=device, c7=True, model=MODEL, revision=REVISION, lr=LR, steps=STEPS, micro=MICRO,
                               stop=STOP, gen_extra=GEN_EXTRA, torch=torch.__version__, transformers=transformers.__version__,
-                              eval_n=EVAL_N)) + "\n")
+                              eval_n=EVAL_N, **(dict(temp=TEMP, cap=CAP) if TRAIN_COND else {}))) + "\n")
 
     def log_eval(step):
         s, items = evaluate_c7(TEST[:EVAL_N], step)
@@ -212,7 +257,7 @@ t0 = time.time()
 for step in range(1, STEPS + 1):
     batch = rng.sample(TRAIN, B)
     model.eval()
-    plen, seqs = generate([q for q, _ in batch], G, True)
+    plen, seqs = generate([q for q, _ in batch], G, True, CAP, TEMP)
     model.train()
     answers = [a for _, a in batch for _ in range(G)]
     right = [correct(tok.decode(s[plen:], skip_special_tokens=True), a) for s, a in zip(seqs, answers)]
