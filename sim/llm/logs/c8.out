@@ -1,0 +1,32 @@
+2026-12-03 05:17:29 c8.sh started (window: night 1380-180, seeds: 0 1 2 3 4 5 6 7 8 9, threads: 4)
+2026-12-03 05:17:30 waiting (window: night, disk: 19 GB)
+2026-12-03 18:42:18 c8.sh started (window: night 1380-180, seeds: 0 1 2 3 4 5 6 7 8 9, threads: 4)
+2026-12-03 18:42:18 waiting (window: night, disk: 44 GB)
+2026-12-03 23:02:24 smoke test llama1 cap 320 (MICRO=2): start
+2026-12-03 23:21:31 smoke test: {"model": "smoke_c8_llama", "task": "mul2", "reward": "true", "seed": 0, "done": true, "retries": {"generate": 0, "update": 0}, "wall": 732.4}; Llama B uses MICRO=2
+2026-12-03 23:21:31 qwen05_c8 temperature pilot: start
+2026-12-04 00:07:38 qwen05_c8 temperature pilot: {"model": "qwen05_c8", "split": "ALL[300:450]", "device": "mps", "conditions": ["T1.0_cap160", "T0.7_cap160", "T0.5_cap160", "T0.3_cap160", "T1.0_cap320"], "done": true}
+2026-12-04 00:07:38 llama1_c8 temperature pilot: start
+2026-12-04 00:19:42 disk under 5 GB, stopped llama1_c8 temperature pilot (not a failure)
+2026-12-04 00:19:42 waiting (window: night, disk: 2 GB)
+2026-12-04 00:24:42 llama1_c8 temperature pilot: start
+2026-12-04 00:26:46 disk under 5 GB, stopped llama1_c8 temperature pilot (not a failure)
+2026-12-04 00:26:46 waiting (window: night, disk: 0 GB)
+2026-12-04 00:51:47 llama1_c8 temperature pilot: start
+2026-12-04 01:09:49 disk under 5 GB, stopped llama1_c8 temperature pilot (not a failure)
+2026-12-04 01:09:49 waiting (window: night, disk: 0 GB)
+2026-12-04 01:24:49 llama1_c8 temperature pilot: start
+2026-12-04 02:41:53 llama1_c8 temperature pilot: {"model": "llama1_c8", "split": "ALL[300:450]", "device": "mps", "conditions": ["T1.0_cap160", "T0.7_cap160", "T0.5_cap160", "T0.3_cap160", "T1.0_cap320"], "done": true}
+qwen05_c8 T1.0_cap160 {'pass1': 0.122, 'cut': 0.686, 'direct': 0.201, 'gap': 0.192, 'gap_problems': 125, 'uniform_groups': 0.42, 'mean_len': 141.279}
+qwen05_c8 T0.7_cap160 {'pass1': 0.155, 'cut': 0.7, 'direct': 0.198, 'gap': 0.291, 'gap_problems': 116, 'uniform_groups': 0.327, 'mean_len': 142.743}
+qwen05_c8 T0.5_cap160 {'pass1': 0.13, 'cut': 0.747, 'direct': 0.182, 'gap': 0.305, 'gap_problems': 107, 'uniform_groups': 0.453, 'mean_len': 145.637}
+qwen05_c8 T0.3_cap160 {'pass1': 0.104, 'cut': 0.805, 'direct': 0.145, 'gap': 0.301, 'gap_problems': 87, 'uniform_groups': 0.507, 'mean_len': 149.243}
+qwen05_c8 T1.0_cap320 {'pass1': 0.274, 'cut': 0.176, 'direct': 0.156, 'gap': 0.229, 'gap_problems': 111, 'uniform_groups': 0.153, 'mean_len': 205.069}
+llama1_c8 T1.0_cap160 {'pass1': 0.2, 'cut': 0.043, 'direct': 0.112, 'gap': 0.183, 'gap_problems': 82, 'uniform_groups': 0.287, 'mean_len': 88.091}
+llama1_c8 T0.7_cap160 {'pass1': 0.379, 'cut': 0.008, 'direct': 0.098, 'gap': 0.084, 'gap_problems': 74, 'uniform_groups': 0.24, 'mean_len': 86.439}
+llama1_c8 T0.5_cap160 {'pass1': 0.484, 'cut': 0.004, 'direct': 0.119, 'gap': 0.099, 'gap_problems': 74, 'uniform_groups': 0.18, 'mean_len': 86.254}
+llama1_c8 T0.3_cap160 {'pass1': 0.542, 'cut': 0.0, 'direct': 0.112, 'gap': 0.113, 'gap_problems': 60, 'uniform_groups': 0.32, 'mean_len': 88.367}
+llama1_c8 T1.0_cap320 {'pass1': 0.185, 'cut': 0.007, 'direct': 0.091, 'gap': 0.188, 'gap_problems': 75, 'uniform_groups': 0.333, 'mean_len': 90.972}
+T* = 0.5 (fallback)
+2026-12-04 02:41:54 T* = 0.5
+2026-12-04 02:41:54 waiting (window: night, disk: 21 GB)
