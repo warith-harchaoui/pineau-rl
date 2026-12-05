@@ -36,14 +36,14 @@ wait_turn() {  # wait_turn <minutes needed>: until the window and the disk allow
     sleep 300
   done
 }
-follow() {  # follow <pid> <what>: 0 finished, 1 stopped by the window or the disk (not a failure)
+follow() {  # follow <pid> <what>: 0 ended by itself (success or failure), 1 stopped by the window or the disk
   while kill -0 "$1" 2>/dev/null; do
     if ! in_window; then kill "$1"; wait "$1" 2>/dev/null; resume_main; log "03:00 reached, stopped $2 (not a failure)"; return 1; fi
     if [ "$(df -g . | awk 'NR==2 {print $4}')" -lt "${STOP_FREE_GB:-5}" ]; then  # deviation 25
       kill "$1"; wait "$1" 2>/dev/null; resume_main; log "disk under ${STOP_FREE_GB:-5} GB, stopped $2 (not a failure)"; return 1; fi
     sleep 60
   done
-  wait "$1"
+  wait "$1"; return 0  # ended by itself: done_run and the caller's own checks say whether it succeeded (deviation 29)
 }
 done_run() { grep -q '"step": 100,.*"pass1"' "results/$1/mul2/true/seed$2.jsonl" 2>/dev/null; }
 touch logs/c8.fails

@@ -30,3 +30,10 @@ llama1_c8 T1.0_cap320 {'pass1': 0.185, 'cut': 0.007, 'direct': 0.091, 'gap': 0.1
 T* = 0.5 (fallback)
 2026-12-04 02:41:54 T* = 0.5
 2026-12-04 02:41:54 waiting (window: night, disk: 21 GB)
+2026-12-04 19:44:16 c8.sh started (window: night 1380-180, seeds: 0 1 2 3 4 5 6 7 8 9, threads: 4)
+2026-12-04 19:44:16 T* = 0.5
+2026-12-04 19:44:16 waiting (window: night, disk: 35 GB)
+2026-12-04 23:04:18 qwen05_c8r 0 (T=1.0, cap=160): start
+2026-12-05 00:32:23 llama1_c8r 0 (T=1.0, cap=160): start
+2026-12-05 03:00:34 03:00 reached, stopped llama1_c8r 0 (not a failure)
+2026-12-05 03:00:34 waiting (window: night, disk: 27 GB)
